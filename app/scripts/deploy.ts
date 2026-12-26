@@ -10,7 +10,7 @@ const hasCode = async (address: Address) => ((await env.client.getCode({ address
 
 async function send(data: Hex): Promise<void> {
   const hash = await env.wallet.sendTransaction({ to: CREATE2_DEPLOYER, data });
-  const receipt = await env.client.waitForTransactionReceipt({ hash });
+  const receipt = await env.client.waitForTransactionReceipt({ hash, confirmations: env.confirmations });
   if (receipt.status !== "success") throw new Error(`Deployment transaction ${hash} reverted`);
 }
 

@@ -34,6 +34,6 @@ export async function fund(env: Env, d: Deployment, account: Address, minEth: bi
 }
 
 export async function mined(env: Env, hash: `0x${string}`): Promise<void> {
-  const receipt = await env.client.waitForTransactionReceipt({ hash });
+  const receipt = await env.client.waitForTransactionReceipt({ hash, confirmations: env.confirmations });
   if (receipt.status !== "success") throw new Error(`Transaction ${hash} reverted`);
 }

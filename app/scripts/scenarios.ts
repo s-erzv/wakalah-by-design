@@ -28,7 +28,7 @@ const [shop, taxi, stranger, treasury] = [fresh().address, fresh().address, fres
 const wakil: Signer = { kind: "session", key: env.wakil };
 const root: Signer = { kind: "root", key: env.muwakkil };
 // Enough for every prefund below; otherwise a refusal could come from the EntryPoint (AA21), not the mandate.
-const GAS_FUNDS = parseEther(env.chainId === 31337 ? "0.1" : "0.003");
+const GAS_FUNDS = parseEther(env.chainId === 31337 ? "0.1" : "0.0007");
 const rows: Row[] = [];
 const gasTable: { operation: string; actualGasUsed: bigint; transactionGasUsed: bigint; txHash: Hex; via: string }[] = [];
 
@@ -185,7 +185,7 @@ async function mainKeyTransfer(id: string, requirement: string, scenario: string
     to: call.to, data: call.data, gas: 100_000n, maxFeePerGas: maxFeePerGas * 2n, maxPriorityFeePerGas,
   });
   const txHash = await env.client.sendRawTransaction({ serializedTransaction: serialized });
-  const receipt = await env.client.waitForTransactionReceipt({ hash: txHash });
+  const receipt = await env.client.waitForTransactionReceipt({ hash: txHash, confirmations: env.confirmations });
   const ok = receipt.status === "success" && (await balance(stranger)) - before === amount;
   add({ id, requirement, scenario, expected: "accepted", observed: ok ? "accepted" : "failed", phase: "plain transaction", txHash, gasUsed: receipt.gasUsed, note: "Limit of enforcement: the EOA key never enters the policy" });
 }

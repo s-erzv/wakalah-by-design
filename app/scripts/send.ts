@@ -102,7 +102,7 @@ export async function sendDirect(env: Env, ops: Op[], forceOnChain = false): Pro
   const gas = ops.reduce((sum, o) => sum + o.verificationGasLimit + o.callGasLimit + o.preVerificationGas, 200_000n);
   const txHash = await env.wallet.sendTransaction({ to: ENTRY_POINT, data, gas });
   if (rejection) {
-    const receipt = await env.client.waitForTransactionReceipt({ hash: txHash });
+    const receipt = await env.client.waitForTransactionReceipt({ hash: txHash, confirmations: env.confirmations });
     if (receipt.status !== "reverted") throw new Error(`Simulation was rejected but ${txHash} succeeded`);
     return { status: "rejected", via: "direct", ...rejection, txHash };
   }
@@ -110,7 +110,7 @@ export async function sendDirect(env: Env, ops: Op[], forceOnChain = false): Pro
 }
 
 async function included(env: Env, txHash: Hex, via: "bundler" | "direct", only?: Hex): Promise<Sent> {
-  const receipt = await env.client.waitForTransactionReceipt({ hash: txHash });
+  const receipt = await env.client.waitForTransactionReceipt({ hash: txHash, confirmations: env.confirmations });
   if (receipt.status !== "success") throw new Error(`Transaction ${txHash} reverted unexpectedly`);
   const results = opResults(receipt).filter((r) => !only || r.userOpHash === only);
   return { status: "included", via, txHash, txGasUsed: receipt.gasUsed, results };

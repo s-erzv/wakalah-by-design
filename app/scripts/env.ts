@@ -32,6 +32,8 @@ export async function connect() {
   const relayer = privateKeyToAccount(required("RELAYER_PRIVATE_KEY") as Hex);
   return {
     chainId, client, rpcUrl, relayer,
+    // Public RPCs are load balanced: waiting a few blocks avoids reading state from before the transaction.
+    confirmations: chainId === 31337 ? 1 : 3,
     wallet: createWalletClient({ chain, transport: http(rpcUrl), account: relayer, pollingInterval }),
     muwakkil: privateKeyToAccount(required("MUWAKKIL_PRIVATE_KEY") as Hex),
     wakil: privateKeyToAccount(required("WAKIL_SESSION_PRIVATE_KEY") as Hex),
