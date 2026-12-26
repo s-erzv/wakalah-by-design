@@ -1,0 +1,24 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+# Same compiler settings as the pinned Kernel v4.0 (lib/kernel/foundry.toml)
+solc_version = "0.8.33"
+evm_version = "prague"
+via_ir = true
+optimizer = true
+optimizer_runs = 200
+cbor_metadata = false
+bytecode_hash = "none"
+fs_permissions = [{ access = "read-write", path = "./results" }]
+
+[fuzz]
+runs = 256
+seed = "0x77616b616c6168"
+
+[invariant]
+runs = 64
+depth = 64
+fail_on_revert = false
