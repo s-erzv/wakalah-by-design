@@ -1,0 +1,37 @@
+{
+  "name": "wakalah-by-design-app",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "keys": "tsx scripts/keys.ts",
+    "deploy": "tsx --env-file-if-exists=../.env scripts/deploy.ts",
+    "grant": "tsx --env-file-if-exists=../.env scripts/grant.ts",
+    "pay": "tsx --env-file-if-exists=../.env scripts/pay.ts",
+    "revoke": "tsx --env-file-if-exists=../.env scripts/revoke.ts",
+    "scenarios": "tsx --env-file-if-exists=../.env scripts/scenarios.ts",
+    "collect": "tsx scripts/collect-results.ts",
+    "report": "tsx scripts/report.ts",
+    "local": "tsx scripts/local-e2e.ts"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "2.58.15"
+  },
+  "devDependencies": {
+    "@pimlico/alto": "0.0.21",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
