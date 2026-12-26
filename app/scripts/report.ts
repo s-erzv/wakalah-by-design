@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { ROOT } from "./env.ts";
 
 type Forge = { source: string; passed: number; failed: number; skipped: number; tests: { name: string; suite: string; status: string; results: { id: string; outcome: string; phase: string; reason: string }[] }[] };
-type E2E = { network: string; chainId: number; commit: string; uncommittedChanges: boolean; generatedAt: string; bundler: string | null; scenarios: { id: string; scenario: string; observed: string; asExpected: boolean; reason?: string; txHash?: string }[]; gas: { operation: string; actualGasUsed: string; transactionGasUsed: string; txHash: string }[] };
+type E2E = { network: string; chainId: number; commit: string; uncommittedChanges: boolean; generatedAt: string; bundler: string | null; scenarios: { id: string; scenario: string; observed: string; asExpected: boolean; reason?: string; txHash?: string }[]; gas: { operation: string; actualGasUsed?: string; transactionGasUsed: string; txHash: string }[] };
 type Trace = { rules: string[]; operations: { operation: string; validationSteps: number; violations: string[] }[] };
 const load = <T>(name: string) => (existsSync(`${ROOT}/results/${name}.json`) ? JSON.parse(readFileSync(`${ROOT}/results/${name}.json`, "utf8")) as T : undefined);
 
@@ -42,13 +42,13 @@ const out = [
       return [label as string, e ? `${e.scenarios.filter((s) => s.asExpected).length} of ${e.scenarios.length} as expected (commit ${e.commit.slice(0, 7)}${e.uncommittedChanges ? " with uncommitted changes" : ""})` : "**not run yet**", e ? `\`results/${file}.json\`` : "-"];
     }),
   ]), "",
-  "## Scenarios S0 to S8", "", table(head, rows("S")), "",
+  "## Scenarios S0 to S9", "", table(head, rows("S")), "",
   "## Bypass paths", "", table(head.slice(0, 7), rows("B").map((r) => r.slice(0, 7))), "",
   "Tests that check a property without a single observed outcome:", "",
   ...local.tests.filter((t) => !t.results.length).map((t) => `- \`${t.suite}.${t.name}\`: ${t.status}`), "",
   "## Gas per operation", "",
   "\"UserOp gas\" is what the account pays for (EntryPoint `actualGasUsed`, including the bundler's pre-verification gas and any unused-gas penalty). \"Transaction gas\" is the receipt's `gasUsed`. Each figure is one transaction, not an average; the payment is the first of its mandate, which writes the counters for the first time.", "",
-  ...runs.filter((r) => r !== undefined).flatMap((r) => [`${r.network}:`, "", table(["Operation", "UserOp gas", "Transaction gas", "Transaction"], r.gas.map((g) => [g.operation, number(g.actualGasUsed), number(g.transactionGasUsed), txLink(r, g.txHash)])), ""]),
+  ...runs.filter((r) => r !== undefined).flatMap((r) => [`${r.network}:`, "", table(["Operation", "UserOp gas", "Transaction gas", "Transaction"], r.gas.map((g) => [g.operation, g.actualGasUsed ? number(g.actualGasUsed) : "-", number(g.transactionGasUsed), txLink(r, g.txHash)])), ""]),
 ];
 const trace = load<Trace>("erc7562-31337");
 if (trace) out.push("## ERC-4337 validation rules", "",

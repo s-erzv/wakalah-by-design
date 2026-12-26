@@ -137,6 +137,20 @@ The mapping in section 4 is the hypothesis as written before testing and is left
 - **Bundler.** Alto's safe mode does not work with EntryPoint v0.9 in the version used, so ERC-7562 rules are
   checked from opcode traces (`app/scripts/check-7562.ts`).
 
+- **Offer and acceptance (R8).** Added on 2026-12-27, after the scenarios for R1 to R7 had been run and after the
+  source texts had been screened. The first version let the muwakkil create an active mandate alone. Now the
+  install only makes an offer (`MandateOffered`), and no payment is possible until the wakil calls
+  `accept(account, mandateId, termsHash)` from its own address (`MandateAccepted`). The wakil's address must differ
+  from the session key, so the AI's key cannot accept for the provider, and `termsHash` binds the acceptance to the
+  exact terms. Expected enforcement, written when it was added: partial. An address is checked, not the identity or
+  legal capacity of the party behind it.
+- **The wakil as merchant.** A mandate in which the wakil's own address is a permitted merchant is now refused.
+- **Comparison with ordinary limits.** `script/limits-only.py` runs the same tests on a variant without the fee,
+  acceptance and self-dealing checks.
+
+The flow in section 3 becomes: OFFER (muwakkil, root UserOp) -> ACCEPT (wakil, plain transaction) -> PAY -> REVOKE.
+An offer can be withdrawn with `revoke` before it is accepted.
+
 ## 9. Sources checked (2026-12-26)
 
 - Kernel: https://github.com/zerodevapp/kernel (README, `src/`)

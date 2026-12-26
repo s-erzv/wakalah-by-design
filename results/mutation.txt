@@ -1,5 +1,5 @@
 PASS      baseline (no change)
-KILLED    R1 merchant allowlist: invariant_outflowStaysWithinMandate, test_S1_merchantOutsideAllowlist
+KILLED    R1 merchant allowlist: invariant_outflowStaysWithinMandate, testFuzz_B22_corruptedCalldataNeverEscapesTheMandate, test_S1_merchantOutsideAllowlist
 KILLED    R2 per-payment limit: test_S2_perTransactionLimit, test_S8_control_sessionKeyOn7702IsStillBounded
 KILLED    R2 cumulative limit: test_S2_cumulativeLimit, test_S2_cumulativeLimitAcrossOneBundle
 KILLED    R2 spent not written: test_B21_LIMIT_failedPaymentConsumesBudget, test_S2_cumulativeLimit, test_S2_cumulativeLimitAcrossOneBundle
@@ -11,7 +11,7 @@ KILLED    R3 validUntil not returned: test_S3_expiredKey
 KILLED    R3 validAfter not returned: test_S3_notYetValid
 KILLED    R4 fee amount: test_S5_feeTooHigh, test_S5_feeTooLow
 KILLED    R4 fee recipient: test_S5_feeToAnotherRecipient
-KILLED    R5 status in validation: test_S4_revokedKey, test_S8_LIMIT_mainKeySurvivesRevocation, test_mandateWithoutHookIsUnusable
+KILLED    R5 status in validation: test_S4_revokedKey, test_S8_LIMIT_mainKeySurvivesRevocation, test_S9_paymentBeforeAcceptance, test_mandateWithoutHookIsUnusable
 KILLED    R5 status in execution: test_B20_outsiderCannotForgeOrRevoke, test_S4_revokedEarlierInSameBundle
 KILLED    R7 key binding: test_keyInMandateMustMatchSigner
 KILLED    R7 userOpHash: test_B19_LIMIT_rootCanForgeAuditEventButHashExposesIt, test_S0_auditEventNamesMandateKeyMerchantAndFee, test_S7_LIMIT_injectedPaymentWithinMandatePasses
@@ -24,6 +24,12 @@ KILLED    shape: validation mode: test_B13_crossChainReplayableMode
 KILLED    shape: transfer length: test_B18_malformedTransferArguments
 KILLED    shape: dirty recipient: test_B18_malformedTransferArguments
 KILLED    ERC-1271 refusal: test_B14_erc1271SignatureBySessionKey
+KILLED    R8 payment before acceptance: setUp, test_S9_acceptingOtherTerms, test_S9_onlyTheWakilCanAccept, test_S9_paymentBeforeAcceptance, test_S9_withdrawnOfferCannotBeAccepted, test_acceptanceEventNamesWakilAndTerms, test_acceptanceNeedsAnOpenOffer, test_keyInMandateMustMatchSigner, test_mandateIdIsNeverReused, test_unclearTermsAreRejected
+KILLED    R8 offer status: test_S9_withdrawnOfferCannotBeAccepted, test_acceptanceNeedsAnOpenOffer
+KILLED    R8 caller is wakil: test_S9_onlyTheWakilCanAccept
+KILLED    R8 same terms: test_S9_acceptingOtherTerms
+KILLED    R8 wakil is not the session key: test_unclearTermsAreRejected
+KILLED    R8 merchant is not the wakil: test_unclearTermsAreRejected
 KILLED    mandate id reuse: test_mandateIdIsNeverReused
 
-26/26 mutants killed
+32/32 mutants killed

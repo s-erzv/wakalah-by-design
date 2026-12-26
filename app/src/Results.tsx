@@ -4,7 +4,7 @@ import { Section, Table, Tag, Hash } from "./ui.tsx";
 type E2E = {
   chainId: number; network: string; generatedAt: string; bundler: string | null;
   scenarios: { id: string; requirement: string; scenario: string; expected: string; observed: string; asExpected: boolean; reason?: string; txHash?: string; note?: string }[];
-  gas: { operation: string; actualGasUsed: string; transactionGasUsed: string; txHash: string; via: string }[];
+  gas: { operation: string; actualGasUsed?: string; transactionGasUsed: string; txHash: string; via: string }[];
 };
 type Forge = { source: string; passed: number; failed: number; skipped: number; tests: { name: string; suite: string; status: string; results: { id: string; outcome: string; phase: string; reason: string }[] }[] };
 
@@ -30,7 +30,7 @@ export function Results() {
             ))}
           </Table>
           <div className="mt-4 max-w-2xl"><Table head={["Operation", "UserOp gas", "Transaction gas", "Transaction"]}>
-            {run.gas.map((g) => <tr key={g.operation}><td>{g.operation}</td><td>{Number(g.actualGasUsed).toLocaleString("en-US")}</td><td>{Number(g.transactionGasUsed).toLocaleString("en-US")}</td><td><Hash value={g.txHash} chainId={run.chainId} kind="tx" /></td></tr>)}
+            {run.gas.map((g) => <tr key={g.operation}><td>{g.operation}</td><td>{g.actualGasUsed ? Number(g.actualGasUsed).toLocaleString("en-US") : "-"}</td><td>{Number(g.transactionGasUsed).toLocaleString("en-US")}</td><td><Hash value={g.txHash} chainId={run.chainId} kind="tx" /></td></tr>)}
           </Table></div>
         </Section>
       ))}

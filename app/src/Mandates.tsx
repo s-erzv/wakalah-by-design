@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { getAddress, isAddress, parseEther, parseUnits } from "viem";
 import { auditLog, client, mandates, sendRootOp, type MandateView, type Session } from "./lib/chain.ts";
 import { categoryName } from "./lib/errors.ts";
-import { type Terms, category, grantCallData, newMandateId, revokeCallData } from "./lib/wakalah.ts";
+import { type Terms, category, grantCallData, newMandateId, revokeCallData, termsHash } from "./lib/wakalah.ts";
 import { Hash, Note, Section, Table, Tag, date, idr, useAction, useLoad } from "./ui.tsx";
 
 const Field = ({ label, name, value, type = "text" }: { label: string; name: string; value?: string; type?: string }) => (
@@ -26,21 +26,22 @@ export function Grant({ session }: { session: Session }) {
     void run(async () => {
       const now = Number((await client.getBlock()).timestamp);
       const terms: Terms = {
-        token: session.d.token, sessionKey: address("sessionKey", "Session key"), feeRecipient: address("feeRecipient", "Ujrah recipient"),
+        token: session.d.token, wakil: address("wakil", "Wakil"), sessionKey: address("sessionKey", "Session key"), feeRecipient: address("feeRecipient", "Ujrah recipient"),
         feePerPayment: parseUnits(text("fee"), 2), perTxLimit: parseUnits(text("perTx"), 2), totalLimit: parseUnits(text("total"), 2),
         maxPayments: Number(text("count")), validAfter: now - 60, validUntil: now + Math.round(Number(text("days")) * 86_400), gasBudget: parseEther(text("gas")),
         merchants: rows.map((r) => ({ account: address(`merchant${r}`, "Merchant"), category: category(text(`category${r}`)) })),
       };
       const id = newMandateId(terms);
       const hash = await sendRootOp(session, grantCallData(session.d, id, terms), 800_000n + 80_000n * BigInt(rows.length));
-      return `Mandate ${id} granted in transaction ${hash}`;
+      return `Mandate ${id} offered to the wakil in transaction ${hash}. Terms hash to accept: ${termsHash(terms)}`;
     });
   };
 
   return (
-    <Section title="Grant a mandate" intro="These terms are fixed once granted. To change them, revoke the mandate and grant a new one. Your wallet asks twice: to sign the operation, then to submit it.">
+    <Section title="Offer a mandate" intro="The session key can pay only after the wakil accepts these terms. They are fixed once offered. To change them, revoke the mandate and grant a new one. Your wallet asks twice: to sign the operation, then to submit it.">
       <form onSubmit={submit} className="max-w-3xl space-y-6 rounded border border-stone-200 bg-white p-5">
-        <Field label="Wakil's session key (address)" name="sessionKey" />
+        <Field label="Wakil, the provider that must accept (address)" name="wakil" />
+        <Field label="Session key of the wakil's AI agent (address)" name="sessionKey" />
         <fieldset>
           <legend className="mb-2 text-sm font-medium">Allowed merchants</legend>
           {rows.map((r) => (
@@ -61,7 +62,7 @@ export function Grant({ session }: { session: Session }) {
           <Field label="Ujrah per payment (mIDR)" name="fee" type="number" value="1000" />
         </div>
         <Field label="Ujrah recipient (address)" name="feeRecipient" />
-        <button className="primary" disabled={busy}>{busy ? "Waiting for wallet and network…" : "Grant mandate"}</button>
+        <button className="primary" disabled={busy}>{busy ? "Waiting for wallet and network…" : "Offer mandate"}</button>
       </form>
       {note}
     </Section>
@@ -102,7 +103,7 @@ export function MandateList({ session }: { session: Session }) {
   );
 }
 
-const EVENT = { MandateGranted: "Granted", MandateActivated: "Activated", MandateRevoked: "Revoked", MandatePayment: "Payment" } as const;
+const EVENT = { MandateGranted: "Granted", MandateOffered: "Offered", MandateAccepted: "Accepted by wakil", MandateRevoked: "Revoked", MandatePayment: "Payment" } as const;
 
 export function Audit({ session }: { session: Session }) {
   const { data, error, reload } = useLoad(() => auditLog(session), [session]);
@@ -116,9 +117,9 @@ export function Audit({ session }: { session: Session }) {
               <td className="whitespace-nowrap">{date(time)}</td>
               <td>{EVENT[log.eventName]}</td>
               <td className="font-mono text-xs">{mandateId}</td>
-              <td><Hash value={sessionKey} chainId={chainId} /></td>
+              <td>{sessionKey ? <Hash value={sessionKey} chainId={chainId} /> : "-"}</td>
               <td>{log.eventName === "MandatePayment" && <>{idr(log.args.amount)} to {categoryName(log.args.category)} <Hash value={log.args.merchant} chainId={chainId} /><br /><span className="text-stone-600">ujrah {idr(log.args.fee)} to <Hash value={log.args.feeRecipient} chainId={chainId} /></span></>}</td>
-              <td>{origin ? <Tag tone={origin === "session key" ? "good" : "bad"}>{origin}</Tag> : "account owner"}</td>
+              <td>{origin ? <Tag tone={origin === "session key" ? "good" : "bad"}>{origin}</Tag> : log.eventName === "MandateAccepted" ? "wakil" : "account owner"}</td>
               <td><Hash value={log.transactionHash} chainId={chainId} kind="tx" /></td>
             </tr>
           ))}

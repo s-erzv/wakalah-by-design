@@ -10,6 +10,7 @@
     "keys": "tsx scripts/keys.ts",
     "deploy": "tsx --env-file-if-exists=../.env scripts/deploy.ts",
     "grant": "tsx --env-file-if-exists=../.env scripts/grant.ts",
+    "accept": "tsx --env-file-if-exists=../.env scripts/accept.ts",
     "pay": "tsx --env-file-if-exists=../.env scripts/pay.ts",
     "revoke": "tsx --env-file-if-exists=../.env scripts/revoke.ts",
     "scenarios": "tsx --env-file-if-exists=../.env scripts/scenarios.ts",

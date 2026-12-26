@@ -4,7 +4,7 @@
 A surviving mutant means a check that no test depends on. Works on a temporary copy, so the
 repository is not modified. Usage: python3 script/mutation-test.py > results/mutation.txt
 """
-import pathlib, re, shutil, subprocess, sys, tempfile
+import concurrent.futures, pathlib, queue, re, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = "src/WakalahPolicy.sol"
@@ -34,40 +34,65 @@ MUTANTS = [  # (name, original, replacement)
     ("shape: transfer length", "if (data.length != 68) revert MalformedTransfer();", ""),
     ("shape: dirty recipient", "if (rawRecipient >> 160 != 0) revert MalformedTransfer();", ""),
     ("ERC-1271 refusal", "return POLICY_FAILED;", "return POLICY_SUCCESS;"),
+    ("R8 payment before acceptance", "m.status = Status.Offered;", "m.status = Status.Active;"),
+    ("R8 offer status", "if (m.status != Status.Offered) revert MandateNotOffered(mandateId, m.status);", ""),
+    ("R8 caller is wakil", "if (msg.sender != m.wakil) revert NotWakil(m.wakil, msg.sender);", ""),
+    ("R8 same terms", "if (termsHash != m.termsHash) revert TermsMismatch(m.termsHash, termsHash);", ""),
+    ("R8 wakil is not the session key", " || t.wakil == t.sessionKey) revert", ") revert"),
+    ("R8 merchant is not the wakil", 'if (merchant.account == t.wakil) revert InvalidTerms("merchant is wakil");', ""),
     ("mandate id reuse", "if (m.status != Status.None) revert MandateAlreadyExists(id);", ""),
 ]
 
 
+WORKERS = 4
+
+
+def prepare(work: pathlib.Path) -> pathlib.Path:
+    work.mkdir()
+    for name in ("src", "test"):
+        shutil.copytree(ROOT / name, work / name)
+    for name in ("foundry.toml", "remappings.txt"):
+        shutil.copy(ROOT / name, work / name)
+    (work / "results").mkdir()
+    (work / "lib").symlink_to(ROOT / "lib")
+    return work
+
+
+def failing_tests(work: pathlib.Path, source: str) -> list[str]:
+    (work / SRC).write_text(source)
+    run = subprocess.run(["forge", "test"], cwd=work, capture_output=True, text=True)
+    output = run.stdout + run.stderr
+    if "Suite result" not in output:
+        raise RuntimeError(f"did not compile\n{output[-1500:]}")
+    return sorted(set(re.findall(r"^\[FAIL[^\n]*\] (\w+)\(", output, re.M)))
+
+
 def main() -> int:
     original = (ROOT / SRC).read_text()
+    for name, old, _ in MUTANTS:
+        if original.count(old) != 1:
+            print(f"ERROR     {name}: pattern found {original.count(old)} times")
+            return 2
     survived = 0
-    with tempfile.TemporaryDirectory() as tmp:
-        work = pathlib.Path(tmp) / "repo"
-        work.mkdir()
-        for name in ("src", "test"):
-            shutil.copytree(ROOT / name, work / name)
-        for name in ("foundry.toml", "remappings.txt"):
-            shutil.copy(ROOT / name, work / name)
-        (work / "results").mkdir()
-        (work / "lib").symlink_to(ROOT / "lib")
+    with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        # Each worker has its own copy, so no two mutants share a source file or build cache.
+        free: queue.Queue[pathlib.Path] = queue.Queue()
+        for i in range(WORKERS):
+            free.put(prepare(pathlib.Path(tmp) / f"repo{i}"))
 
-        for name, old, new in [("baseline (no change)", "", "")] + MUTANTS:
-            if old and original.count(old) != 1:
-                print(f"ERROR     {name}: pattern found {original.count(old)} times")
-                return 2
-            (work / SRC).write_text(original.replace(old, new) if old else original)
-            run = subprocess.run(["forge", "test"], cwd=work, capture_output=True, text=True)
-            output = run.stdout + run.stderr
-            if "Suite result" not in output:
-                print(f"ERROR     {name}: did not compile\n{output[-1500:]}")
-                return 2
-            failed = sorted(set(re.findall(r"^\[FAIL[^\n]*\] (\w+)\(", output, re.M)))
-            if not old:
-                if failed:
-                    print("ERROR     baseline fails:", failed)
-                    return 2
-                print("PASS      baseline (no change)", flush=True)
-                continue
+        def run(source: str) -> list[str]:
+            work = free.get()
+            try:
+                return failing_tests(work, source)
+            finally:
+                free.put(work)
+
+        baseline = run(original)
+        if baseline:
+            print("ERROR     baseline fails:", baseline)
+            return 2
+        print("PASS      baseline (no change)", flush=True)
+        for (name, _, _), failed in zip(MUTANTS, pool.map(run, [original.replace(old, new) for _, old, new in MUTANTS])):
             survived += not failed
             print(f"{'KILLED  ' if failed else 'SURVIVED'}  {name}: {', '.join(failed) or '-'}", flush=True)
     print(f"\n{len(MUTANTS) - survived}/{len(MUTANTS)} mutants killed")

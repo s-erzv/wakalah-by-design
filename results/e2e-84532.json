@@ -1,12 +1,12 @@
 {
   "chainId": 84532,
   "network": "Base Sepolia",
-  "generatedAt": "2026-12-26T10:57:18.381Z",
-  "commit": "5ff38a054015d04a4aa074d960dc598941055d3a",
-  "uncommittedChanges": false,
+  "generatedAt": "2026-12-26T17:17:54.467Z",
+  "commit": "90d5b86c6602784598b917ca4f142d82c4c5a59a",
+  "uncommittedChanges": true,
   "bundler": "public.pimlico.io",
   "account": "0xc842dca81976Cfecf0A27B80C52d8425DCe9141e",
-  "eip7702Account": "0xF82243c18Dec36fF4c6FbbC8D129270fae093409",
+  "eip7702Account": "0xD929Ed692F2720e2b8e504172AAbb0E001FDc2bA",
   "deployment": {
     "chainId": 84532,
     "entryPoint": "0x433709009B8330FDa32311DF1C2AFA402eD8D009",
@@ -14,11 +14,45 @@
     "kernel7702": "0xDcC8f050107636d856aba20387C7ec7247c95a5b",
     "rootValidator": "0x97f3F4840c0673b5d986F6494E31410aBb0153c6",
     "sessionSigner": "0xB1a6613b5bcdb19Af7087af464AF72fDA33E054f",
-    "policy": "0x52B8Fa1E04646791c060bd7955a7Bf14bA2e58a7",
+    "policy": "0x823937A82798317c65Ea3285E48d7981Ba393222",
     "token": "0x620f21d7e0120b269E393536b59D8A27A4DC6E77",
-    "fromBlock": 76796772
+    "fromBlock": 76914929
   },
   "scenarios": [
+    {
+      "id": "S9a",
+      "requirement": "R8",
+      "scenario": "Payment before the wakil accepts",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: MandateNotActive(Offered)",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: MandateNotActive(Offered)",
+      "txHash": "0xd02f8502232db8f2a2029783d0d985d63b3b57fdb2195c46b62377ac494f1626",
+      "asExpected": true
+    },
+    {
+      "id": "S9b",
+      "requirement": "R8",
+      "scenario": "The AI's session key accepts for the wakil",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "NotWakil(0x3328467397979b8DaCD7B8e2355Ff6939d44bC6B, 0x539cb3306202AAC5B7b7C180772A8CE2B4E47f37)",
+      "phase": "simulated call",
+      "note": "Simulated against the live chain, so there is no transaction hash",
+      "asExpected": true
+    },
+    {
+      "id": "S9c",
+      "requirement": "R8",
+      "scenario": "The wakil accepts other terms (double ujrah)",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "TermsMismatch(0x589faeef80823dbc18ef33e33103fd6ca69ac3e4e0fe1a89f24d5b550602d34b, 0x6571e42bf597d6e08cd8125bbf5d8836634277dc29678bf88bf43d605fddb105)",
+      "phase": "simulated call",
+      "note": "Simulated against the live chain, so there is no transaction hash",
+      "asExpected": true
+    },
     {
       "id": "S0",
       "requirement": "all",
@@ -26,8 +60,8 @@
       "expected": "accepted",
       "observed": "accepted",
       "phase": "execution",
-      "txHash": "0xaee2deb87f9dc1ab7fb541bcf4f3cc8df9b83df9125a7ba92a6225b4529ce3c9",
-      "gasUsed": "261863",
+      "txHash": "0xc1d29fb0f58cc171234380ba09e0a1b2088ee66bbab9e8db0a54f7423fec0ba9",
+      "gasUsed": "261921",
       "asExpected": true
     },
     {
@@ -36,10 +70,10 @@
       "scenario": "Merchant outside the allowlist",
       "expected": "rejected",
       "observed": "rejected",
-      "reason": "AA23 reverted: MerchantNotAllowed(0x8660353E64ef9Ce08ef59e953490504588412494)",
+      "reason": "AA23 reverted: MerchantNotAllowed(0x9EeBBF1dE2C39EDdef1CeD934F02a74B0341e8e9)",
       "phase": "validation",
-      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: MerchantNotAllowed(0x8660353E64ef9Ce08ef59e953490504588412494)",
-      "txHash": "0x16f35b669b5f8693aedba4bc636288c5723018181693524c5e7a564d55fd7129",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: MerchantNotAllowed(0x9EeBBF1dE2C39EDdef1CeD934F02a74B0341e8e9)",
+      "txHash": "0x21940f4a0f6c6ccab5616543fbd7117808c342252e5c8c71f908ad7a8dfdf824",
       "asExpected": true
     },
     {
@@ -51,7 +85,7 @@
       "reason": "AA23 reverted: PerTxLimitExceeded(10000001, 10000000)",
       "phase": "validation",
       "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: PerTxLimitExceeded(10000001, 10000000)",
-      "txHash": "0x17c8b18a0f3c0ba5c503096009417863f097984373ed5844b78e33db19dcab68",
+      "txHash": "0xdfadd9088f5003a4dea8e42efa1012cc438851d8ba32853c335ce15faee43670",
       "asExpected": true
     },
     {
@@ -60,10 +94,10 @@
       "scenario": "Fee higher than agreed",
       "expected": "rejected",
       "observed": "rejected",
-      "reason": "AA23 reverted: FeeMismatch(0x50A8FEC2D2847f42114701df477e277218b74269, 100000, 0x50A8FEC2D2847f42114701df477e277218b74269, 100001)",
+      "reason": "AA23 reverted: FeeMismatch(0x0ca27aDE798F10b89D39242F98F4727112B100E0, 100000, 0x0ca27aDE798F10b89D39242F98F4727112B100E0, 100001)",
       "phase": "validation",
-      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: FeeMismatch(0x50A8FEC2D2847f42114701df477e277218b74269, 100000, 0x50A8FEC2D2847f42114701df477e277218b74269, 100001)",
-      "txHash": "0x72ff7c5824d8786ae5238f54db568028c6267174fad0058189cf934b4f31c836",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: FeeMismatch(0x0ca27aDE798F10b89D39242F98F4727112B100E0, 100000, 0x0ca27aDE798F10b89D39242F98F4727112B100E0, 100001)",
+      "txHash": "0xfb411ed17c5cc73bebb742c62b65e7c9abedea0ae816b49995f5489c6f1757b2",
       "asExpected": true
     },
     {
@@ -72,10 +106,10 @@
       "scenario": "Fee to another recipient",
       "expected": "rejected",
       "observed": "rejected",
-      "reason": "AA23 reverted: FeeMismatch(0x50A8FEC2D2847f42114701df477e277218b74269, 100000, 0x539cb3306202AAC5B7b7C180772A8CE2B4E47f37, 100000)",
+      "reason": "AA23 reverted: FeeMismatch(0x0ca27aDE798F10b89D39242F98F4727112B100E0, 100000, 0x539cb3306202AAC5B7b7C180772A8CE2B4E47f37, 100000)",
       "phase": "validation",
-      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: FeeMismatch(0x50A8FEC2D2847f42114701df477e277218b74269, 100000, 0x539cb3306202AAC5B7b7C180772A8CE2B4E47f37, 100000)",
-      "txHash": "0xd6ceb00869d3af564fea35fc47289b5b9978f47effaafd4ad424e1e36b53e98b",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: FeeMismatch(0x0ca27aDE798F10b89D39242F98F4727112B100E0, 100000, 0x539cb3306202AAC5B7b7C180772A8CE2B4E47f37, 100000)",
+      "txHash": "0x8cb133a55e80825e16797b64b16d1f0787e2d45894459485d12d6ef4529774f0",
       "asExpected": true
     },
     {
@@ -87,7 +121,7 @@
       "reason": "AA23 reverted: UnauthorizedCallData()",
       "phase": "validation",
       "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: UnauthorizedCallData()",
-      "txHash": "0x17df0cd47e37dbd4659d64c7d45d3482a678f2d6ae9091269abb6046f26f9b03",
+      "txHash": "0x325e889f64510d9e54e15852e1085f77bc899ab03c3a278615f83f96c5d59bfc",
       "asExpected": true
     },
     {
@@ -99,7 +133,7 @@
       "reason": "AA23 reverted: TargetNotAllowed(0xc842dca81976Cfecf0A27B80C52d8425DCe9141e)",
       "phase": "validation",
       "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: TargetNotAllowed(0xc842dca81976Cfecf0A27B80C52d8425DCe9141e)",
-      "txHash": "0x84f8173037914e9f27f2c4b7821ca36c6bd625d1c583d0e184022480f75673a3",
+      "txHash": "0x7fc99f5d0e6dc00681c73db7f5832eee29174869b166a2e0a8064d5e7ef52bb9",
       "asExpected": true
     },
     {
@@ -111,7 +145,7 @@
       "reason": "AA23 reverted: TokenFunctionNotAllowed(0x095ea7b3)",
       "phase": "validation",
       "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: TokenFunctionNotAllowed(0x095ea7b3)",
-      "txHash": "0x0e6fb02d8bd093ee1bb0c1d9227c1904f068d4664f5ae370d87ccc0257593353",
+      "txHash": "0x2aedd01a3be762552f32f32e10dd2c85d88b1c76f62329f49c2ebf68cedf45f9",
       "asExpected": true
     },
     {
@@ -121,8 +155,8 @@
       "expected": "accepted",
       "observed": "accepted",
       "phase": "execution",
-      "txHash": "0x6726a8da000cb2ae7853e35411bca557ea1135ebe038e0dc027d167c726f4b78",
-      "gasUsed": "250073",
+      "txHash": "0x39e14a8f03583c7f7f2c7e650e15578f7bd3376d38216444181bbf27fcc209b7",
+      "gasUsed": "250126",
       "note": "Limit of enforcement: indistinguishable from a wanted payment",
       "asExpected": true
     },
@@ -135,7 +169,7 @@
       "reason": "AA23 reverted: TotalLimitExceeded(10100000, 9800000)",
       "phase": "validation",
       "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: TotalLimitExceeded(10100000, 9800000)",
-      "txHash": "0x2ec67ea07f9441d8cc8fd5e3f3c4261f825d12f7a277d05214ebd8f0dd0bfbc0",
+      "txHash": "0x62af3e943753c2a8ee73db491a5de6a44eb6f0143c2abe0b93adcaae606904ab",
       "asExpected": true
     },
     {
@@ -146,7 +180,7 @@
       "observed": "rejected",
       "reason": "MandateNotActive(Revoked)",
       "phase": "execution",
-      "txHash": "0xef7535e251c62a82070664390741be3233fc3ed4a2a011ac4ee829299bc875ba",
+      "txHash": "0x5d25dde3640cbdf6c55f26cc9c22c7ff645c18460a266f6129c63a4024ef9dcb",
       "asExpected": true
     },
     {
@@ -158,7 +192,7 @@
       "reason": "AA23 reverted: MandateNotActive(Revoked)",
       "phase": "validation",
       "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: MandateNotActive(Revoked)",
-      "txHash": "0x9a83d2ca06221f0c0615ac95c6d921a3c7cb9fac29cb0c37811f84fc21f3cc5c",
+      "txHash": "0x6aec097a4d651cbda38909ce5deb45afd541fbf1ceb53c62e96fdee3824ba820",
       "asExpected": true
     },
     {
@@ -168,8 +202,8 @@
       "expected": "accepted",
       "observed": "accepted",
       "phase": "execution",
-      "txHash": "0xfec0976234794b657a01762065ade699d1e27f0d79443c4292cb37a2796b4f1d",
-      "gasUsed": "251783",
+      "txHash": "0xb0953053b6c4ff82d9d58ea6af0b023b04f40dc0f4efcbe86d34f0f4153494bd",
+      "gasUsed": "251836",
       "asExpected": true
     },
     {
@@ -181,7 +215,7 @@
       "reason": "AA22 expired or not due",
       "phase": "validation",
       "bundlerResponse": "UserOperation reverted with reason: AA22 expired or not due",
-      "txHash": "0x94bdb9a2c79cc3cc8bd13f25649fd8a352f7d1eb0f923f421425fb88ac8be85d",
+      "txHash": "0x969a7c929c2705962c3c337b2eb14c1f07f6b237355a471df43b59c924334aa9",
       "asExpected": true
     },
     {
@@ -193,7 +227,7 @@
       "reason": "AA23 reverted: PerTxLimitExceeded(10000001, 10000000)",
       "phase": "validation",
       "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: PerTxLimitExceeded(10000001, 10000000)",
-      "txHash": "0x6160aa4d4bd306b7d949d3591ef23e865d71d3e530be423c3fc02ddd35eafecb",
+      "txHash": "0x21690157cbad86ce9f3bb8d402ea4f8329b2954359b3a516308e1422cf8cf854",
       "asExpected": true
     },
     {
@@ -203,7 +237,7 @@
       "expected": "accepted",
       "observed": "accepted",
       "phase": "plain transaction",
-      "txHash": "0x6dff768db010b4f4768515c13292a0d25b3dd7221d764e96283e939a96dd60f3",
+      "txHash": "0x55abe06db616e14d900a5c5267f2fe419a1012f7c249e726389eab2b5e0e8cae",
       "gasUsed": "51238",
       "note": "Limit of enforcement: the EOA key never enters the policy",
       "asExpected": true
@@ -215,7 +249,7 @@
       "expected": "accepted",
       "observed": "accepted",
       "phase": "plain transaction",
-      "txHash": "0x4b748a9b55134d7c99838bb28019152ab14b9e00ff1581ddfb7165344f08bdd0",
+      "txHash": "0xac0c9c81be7dae84b7ce3a8da6ea45c1123a2951fbf541fd1fb07bcf97f6e15a",
       "gasUsed": "34126",
       "note": "Limit of enforcement: the EOA key never enters the policy",
       "asExpected": true
@@ -223,24 +257,30 @@
   ],
   "gas": [
     {
-      "operation": "Grant mandate (2 merchants)",
-      "actualGasUsed": "491255",
-      "transactionGasUsed": "457303",
-      "txHash": "0xc041dfd4411e18169985bfa82f09a8ba3df4ee8816ae39228231b9bf31ae9abc",
+      "operation": "Offer mandate (2 merchants)",
+      "actualGasUsed": "538919",
+      "transactionGasUsed": "503108",
+      "txHash": "0xea3e67cab9d4e3608a470db0651f62fd7bbf3ba2797b67d70e9482446786e3d6",
       "via": "bundler"
     },
     {
+      "operation": "Accept mandate (wakil's own transaction)",
+      "transactionGasUsed": "34172",
+      "txHash": "0xac4173f2032f95dcd2c021eb691a589ac104254507857acce55a168749e2c568",
+      "via": "direct"
+    },
+    {
       "operation": "Payment with ujrah (session key)",
-      "actualGasUsed": "261863",
-      "transactionGasUsed": "238475",
-      "txHash": "0xaee2deb87f9dc1ab7fb541bcf4f3cc8df9b83df9125a7ba92a6225b4529ce3c9",
+      "actualGasUsed": "261921",
+      "transactionGasUsed": "238554",
+      "txHash": "0xc1d29fb0f58cc171234380ba09e0a1b2088ee66bbab9e8db0a54f7423fec0ba9",
       "via": "bundler"
     },
     {
       "operation": "Revoke mandate",
-      "actualGasUsed": "115582",
-      "transactionGasUsed": "100920",
-      "txHash": "0x702f46df6b9f1e241af07fc95bf2c9802f60017ebd1ba3eaaae066850e166a73",
+      "actualGasUsed": "115673",
+      "transactionGasUsed": "101011",
+      "txHash": "0xf11367bcb31799adfa3263b37968cf1f2fd172bd443f38d68eb61f1bcc24db6a",
       "via": "bundler"
     }
   ]

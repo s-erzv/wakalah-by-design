@@ -31,8 +31,9 @@ interface IEntryPointUserOpHash {
 ///      during validation are "associated storage" of the sender. No banned opcode is used: the time
 ///      window is returned to the EntryPoint rather than compared with block.timestamp.
 ///
-///      `msg.sender` is the smart account in every state-changing function. State is keyed by it, so
-///      calling this contract directly can only affect the caller's own mandates.
+///      `msg.sender` is the smart account in every state-changing function except `accept`. State is
+///      keyed by it, so calling this contract directly can only affect the caller's own mandates.
+///      `accept` is called by the wakil and can only turn an offer addressed to that wakil into a mandate.
 contract WakalahPolicy is IPolicy, IScopedExecutionHook {
     /*//////////////////////////////////////////////////////////////
                                   TYPES
@@ -41,6 +42,7 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
     enum Status {
         None,
         Granted, // policy installed, execution hook not bound yet: unusable
+        Offered, // offer (ijab) complete, waiting for the wakil's acceptance (qabul): unusable
         Active,
         Revoked // terminal: a mandate id is never reused
     }
@@ -53,6 +55,7 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
     /// @notice Terms agreed at grant time. They cannot be edited afterwards.
     struct Terms {
         address token;
+        address wakil; // the provider that accepts the mandate; never the session key its AI agent uses
         address sessionKey;
         address feeRecipient; // must be zero when feePerPayment is zero
         uint128 feePerPayment; // flat ujrah charged on every payment
@@ -80,6 +83,8 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
         uint128 spent; // authorised in validation, including payments that later failed
         uint128 gasBudget;
         uint128 gasCommitted;
+        address wakil;
+        bytes32 termsHash;
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -89,7 +94,10 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
     event MandateGranted(
         address indexed account, bytes32 indexed mandateId, address indexed sessionKey, bytes32 termsHash, Terms terms
     );
-    event MandateActivated(address indexed account, bytes32 indexed mandateId, address indexed sessionKey);
+    /// @notice The offer is complete and can be accepted.
+    event MandateOffered(address indexed account, bytes32 indexed mandateId, address indexed wakil, bytes32 termsHash);
+    /// @notice The wakil accepted exactly these terms. From here on the session key can pay.
+    event MandateAccepted(address indexed account, bytes32 indexed mandateId, address indexed wakil, bytes32 termsHash);
     event MandateRevoked(address indexed account, bytes32 indexed mandateId, address indexed sessionKey);
     /// @notice Emitted in the execution phase, so it is rolled back if the payment fails.
     /// @dev Audit rule: accept this event only if `userOpHash` matches a successful UserOperationEvent in
@@ -119,6 +127,11 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
     error InvalidTerms(string reason);
     error SessionKeyMismatch(address expected, address actual);
     error UnknownSigner(address signerModule);
+
+    // Acceptance (R8)
+    error MandateNotOffered(bytes32 mandateId, Status status);
+    error NotWakil(address expected, address actual);
+    error TermsMismatch(bytes32 expected, bytes32 actual);
 
     // Lifecycle (R5)
     error MandateNotActive(bytes32 mandateId, Status status);
@@ -172,7 +185,7 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
     }
 
     /*//////////////////////////////////////////////////////////////
-                            GRANT AND REVOKE
+                        OFFER, ACCEPT AND REVOKE
     //////////////////////////////////////////////////////////////*/
 
     /// @param data `bytes32 mandateId ++ uint8 moduleType ++ payload`.
@@ -183,7 +196,7 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
         if (moduleType == MODULE_TYPE_POLICY) {
             _grant(id, abi.decode(data[33:], (Terms)));
         } else if (moduleType == MODULE_TYPE_EXECUTION_HOOK) {
-            _activate(id, abi.decode(data[33:], (address)));
+            _offer(id, abi.decode(data[33:], (address)));
         } else {
             revert InvalidModuleData();
         }
@@ -193,14 +206,30 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
     function onUninstall(bytes calldata data) external payable {
         (bytes32 id,) = _parseHeader(data);
         Status status = _mandates[id][msg.sender].status;
-        if (status == Status.Granted || status == Status.Active) _revoke(id);
+        if (status == Status.Granted || status == Status.Offered || status == Status.Active) _revoke(id);
     }
 
-    /// @notice Ends a mandate at once. Called by the account, on the muwakkil's instruction.
+    /// @notice The wakil's acceptance (qabul). Until it is given, every payment is refused.
+    /// @dev Called by the wakil's own address. The session key cannot accept for the wakil, because the
+    ///      two addresses must differ. Whether the caller has legal capacity is not visible here.
+    /// @param termsHash Hash from MandateOffered, so that the wakil states which terms it agrees to.
+    function accept(address account, bytes32 mandateId, bytes32 termsHash) external {
+        Mandate storage m = _mandates[mandateId][account];
+        if (m.status != Status.Offered) revert MandateNotOffered(mandateId, m.status);
+        if (msg.sender != m.wakil) revert NotWakil(m.wakil, msg.sender);
+        if (termsHash != m.termsHash) revert TermsMismatch(m.termsHash, termsHash);
+        m.status = Status.Active;
+        emit MandateAccepted(account, mandateId, msg.sender, termsHash);
+    }
+
+    /// @notice Ends a mandate at once, or withdraws an offer. Called by the account, on the muwakkil's
+    ///         instruction.
     /// @dev The session key cannot reach this function: its calls may only target the token.
     function revoke(bytes32 mandateId) external {
         Status status = _mandates[mandateId][msg.sender].status;
-        if (status != Status.Granted && status != Status.Active) revert MandateNotActive(mandateId, status);
+        if (status != Status.Granted && status != Status.Offered && status != Status.Active) {
+            revert MandateNotActive(mandateId, status);
+        }
         _revoke(mandateId);
     }
 
@@ -218,6 +247,7 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
 
         if (t.token == address(0) || t.token == msg.sender || t.token == address(this)) revert InvalidTerms("token");
         if (t.sessionKey == address(0)) revert InvalidTerms("sessionKey");
+        if (t.wakil == address(0) || t.wakil == msg.sender || t.wakil == t.sessionKey) revert InvalidTerms("wakil");
         if (t.perTxLimit == 0 || t.totalLimit < t.perTxLimit) revert InvalidTerms("limits");
         if (t.maxPayments == 0) revert InvalidTerms("maxPayments");
         // validUntil == 0 means "never expires" to the EntryPoint, so it is refused.
@@ -233,6 +263,8 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
             }
             // Otherwise extra ujrah could be paid out as if it were a purchase.
             if (merchant.account == t.feeRecipient) revert InvalidTerms("merchant is feeRecipient");
+            // The wakil may not buy from itself with the muwakkil's money.
+            if (merchant.account == t.wakil) revert InvalidTerms("merchant is wakil");
             if (_categories[id][merchant.account][msg.sender] != bytes32(0)) revert InvalidTerms("duplicate merchant");
             _categories[id][merchant.account][msg.sender] = merchant.category;
         }
@@ -248,13 +280,15 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
         m.perTxLimit = t.perTxLimit;
         m.totalLimit = t.totalLimit;
         m.gasBudget = t.gasBudget;
+        m.wakil = t.wakil;
+        m.termsHash = keccak256(abi.encode(t));
 
-        emit MandateGranted(msg.sender, id, t.sessionKey, keccak256(abi.encode(t)), t);
+        emit MandateGranted(msg.sender, id, t.sessionKey, m.termsHash, t);
     }
 
     /// @dev Runs after the signer is installed. It ties the key named in the mandate, and therefore in
     ///      every audit event, to the key Kernel actually verifies.
-    function _activate(bytes32 id, address signerModule) internal {
+    function _offer(bytes32 id, address signerModule) internal {
         Mandate storage m = _mandates[id][msg.sender];
         if (m.status != Status.Granted) revert MandateNotActive(id, m.status);
         bytes memory context = abi.encodePacked(bytes4(id));
@@ -263,8 +297,8 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
         }
         address actual = IECDSASigner(signerModule).signer(id, msg.sender);
         if (actual != m.sessionKey) revert SessionKeyMismatch(m.sessionKey, actual);
-        m.status = Status.Active;
-        emit MandateActivated(msg.sender, id, m.sessionKey);
+        m.status = Status.Offered;
+        emit MandateOffered(msg.sender, id, m.wakil, m.termsHash);
     }
 
     function _revoke(bytes32 id) internal {

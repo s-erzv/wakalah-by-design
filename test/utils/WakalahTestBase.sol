@@ -55,6 +55,7 @@ abstract contract WakalahTestBase is Test {
     uint256 internal muwakkilKey;
     address internal wakil; // session key
     uint256 internal wakilKey;
+    address internal provider; // the wakil itself, which accepts the mandate
     address internal wakilTreasury;
     address internal bundler;
     address internal shop;
@@ -74,6 +75,7 @@ abstract contract WakalahTestBase is Test {
 
         (muwakkil, muwakkilKey) = makeAddrAndKey("wakalah.muwakkil");
         (wakil, wakilKey) = makeAddrAndKey("wakalah.wakil.session");
+        provider = makeAddr("wakalah.wakil.provider");
         wakilTreasury = makeAddr("wakalah.wakil.treasury");
         bundler = makeAddr("wakalah.bundler");
         shop = makeAddr("wakalah.shop");
@@ -102,6 +104,7 @@ abstract contract WakalahTestBase is Test {
         merchants[1] = WakalahPolicy.Merchant(taxi, TRANSPORT);
         t = WakalahPolicy.Terms({
             token: address(idr),
+            wakil: provider,
             sessionKey: wakil,
             feeRecipient: wakilTreasury,
             feePerPayment: FEE,
@@ -177,8 +180,20 @@ abstract contract WakalahTestBase is Test {
         return keccak256(abi.encodePacked(hex"1901", domain, structHash));
     }
 
+    /// @dev Offer by the muwakkil, then acceptance by the wakil.
     function _grant(bytes4 id, WakalahPolicy.Terms memory t) internal {
+        _offer(id, t);
+        _accept(id);
+    }
+
+    function _offer(bytes4 id, WakalahPolicy.Terms memory t) internal {
         _mustSucceed(_rootOp(_installCall(_packages(id, t))));
+    }
+
+    function _accept(bytes4 id) internal {
+        bytes32 termsHash = policy.getMandate(address(account), id).termsHash;
+        vm.prank(provider);
+        policy.accept(address(account), id, termsHash);
     }
 
     function _revokeCall(bytes4 id) internal view returns (bytes memory) {

@@ -12,3 +12,4 @@ dist/
 
 deployments/31337.json
 .playwright-mcp/
+__pycache__/

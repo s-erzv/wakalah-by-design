@@ -1,9 +1,37 @@
 {
   "source": "results/forge-test-fork.txt",
-  "passed": 52,
+  "passed": 58,
   "failed": 1,
   "skipped": 0,
   "tests": [
+    {
+      "name": "test_keyInMandateMustMatchSigner",
+      "suite": "GrantTest",
+      "status": "PASS",
+      "gas": 1636770,
+      "results": []
+    },
+    {
+      "name": "test_mandateIdIsNeverReused",
+      "suite": "GrantTest",
+      "status": "PASS",
+      "gas": 920452,
+      "results": []
+    },
+    {
+      "name": "test_mandateWithoutHookIsUnusable",
+      "suite": "GrantTest",
+      "status": "PASS",
+      "gas": 748763,
+      "results": []
+    },
+    {
+      "name": "test_unclearTermsAreRejected",
+      "suite": "GrantTest",
+      "status": "PASS",
+      "gas": 1809405,
+      "results": []
+    },
     {
       "name": "invariant_outflowStaysWithinMandate",
       "suite": "MandateInvariantsTest",
@@ -11,32 +39,431 @@
       "results": []
     },
     {
-      "name": "test_keyInMandateMustMatchSigner",
-      "suite": "GrantTest",
+      "name": "test_S9_acceptingOtherTerms",
+      "suite": "AcceptanceTest",
       "status": "PASS",
-      "gas": 1466627,
+      "gas": 489091,
+      "results": [
+        {
+          "id": "S9c",
+          "outcome": "rejected",
+          "phase": "direct call",
+          "reason": "TermsMismatch(0x63d722769722997d608eacf923151f8ef0efedbb929fc329ed586a1d45ff1ea9, 0x3149516e8a391d09276d6defe03e1df1bcba147b7de5e1cda74ba44596e5e357)"
+        }
+      ]
+    },
+    {
+      "name": "test_S9_onlyTheWakilCanAccept",
+      "suite": "AcceptanceTest",
+      "status": "PASS",
+      "gas": 576666,
+      "results": [
+        {
+          "id": "S9b",
+          "outcome": "rejected",
+          "phase": "direct call",
+          "reason": "NotWakil(0xf8C71607dB03C7c31CA016646F7eaaEA385C597A, 0x29217fB6013597f44E522373F162Ff2824033448)"
+        }
+      ]
+    },
+    {
+      "name": "test_S9_paymentBeforeAcceptance",
+      "suite": "AcceptanceTest",
+      "status": "PASS",
+      "gas": 574232,
+      "results": [
+        {
+          "id": "S9a",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: MandateNotActive(Offered)"
+        }
+      ]
+    },
+    {
+      "name": "test_S9_withdrawnOfferCannotBeAccepted",
+      "suite": "AcceptanceTest",
+      "status": "PASS",
+      "gas": 1171731,
+      "results": [
+        {
+          "id": "S9d",
+          "outcome": "rejected",
+          "phase": "direct call",
+          "reason": "MandateNotOffered(Revoked)"
+        }
+      ]
+    },
+    {
+      "name": "test_acceptanceEventNamesWakilAndTerms",
+      "suite": "AcceptanceTest",
+      "status": "PASS",
+      "gas": 98648,
       "results": []
     },
     {
-      "name": "test_mandateIdIsNeverReused",
-      "suite": "GrantTest",
+      "name": "test_acceptanceNeedsAnOpenOffer",
+      "suite": "AcceptanceTest",
       "status": "PASS",
-      "gas": 798957,
+      "gas": 933744,
       "results": []
     },
     {
-      "name": "test_mandateWithoutHookIsUnusable",
-      "suite": "GrantTest",
+      "name": "test_S8_LIMIT_mainKeyIgnoresAllowlistAndLimits",
+      "suite": "Eip7702Test",
       "status": "PASS",
-      "gas": 701062,
+      "gas": 78509,
+      "results": [
+        {
+          "id": "S8a",
+          "outcome": "passed",
+          "phase": "execution",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "name": "test_S8_LIMIT_mainKeySurvivesRevocation",
+      "suite": "Eip7702Test",
+      "status": "PASS",
+      "gas": 363396,
+      "results": [
+        {
+          "id": "S8b",
+          "outcome": "passed",
+          "phase": "execution",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "name": "test_S8_LIMIT_mainKeySurvivesRootRotation",
+      "suite": "Eip7702Test",
+      "status": "PASS",
+      "gas": 436532,
+      "results": [
+        {
+          "id": "S8c",
+          "outcome": "passed",
+          "phase": "execution",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "name": "test_S8_control_sessionKeyOn7702IsStillBounded",
+      "suite": "Eip7702Test",
+      "status": "PASS",
+      "gas": 503894,
+      "results": [
+        {
+          "id": "S8.control",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: PerTxLimitExceeded(10000001, 10000000)"
+        }
+      ]
+    },
+    {
+      "name": "test_S0_auditEventNamesMandateKeyMerchantAndFee",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 321309,
       "results": []
     },
     {
-      "name": "test_unclearTermsAreRejected",
-      "suite": "GrantTest",
+      "name": "test_S0_validPayment",
+      "suite": "ScenariosTest",
       "status": "PASS",
-      "gas": 1471514,
-      "results": []
+      "gas": 673797,
+      "results": [
+        {
+          "id": "S0",
+          "outcome": "passed",
+          "phase": "execution",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "name": "test_S1_merchantOutsideAllowlist",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 510108,
+      "results": [
+        {
+          "id": "S1",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: MerchantNotAllowed(0x452532723F736c04Dbfd11D52dbC9e986026419f)"
+        }
+      ]
+    },
+    {
+      "name": "test_S2_cumulativeLimit",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 1142487,
+      "results": [
+        {
+          "id": "S2b",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: TotalLimitExceeded(4800001, 4800000)"
+        }
+      ]
+    },
+    {
+      "name": "test_S2_cumulativeLimitAcrossOneBundle",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 784165,
+      "results": [
+        {
+          "id": "S2c",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: TotalLimitExceeded(10100000, 4800000)"
+        }
+      ]
+    },
+    {
+      "name": "test_S2_perTransactionLimit",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 510226,
+      "results": [
+        {
+          "id": "S2a",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: PerTxLimitExceeded(10000001, 10000000)"
+        }
+      ]
+    },
+    {
+      "name": "test_S3_expiredKey",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 591343,
+      "results": [
+        {
+          "id": "S3a",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA22 expired or not due"
+        }
+      ]
+    },
+    {
+      "name": "test_S3_notYetValid",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 1182203,
+      "results": [
+        {
+          "id": "S3b",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA22 expired or not due"
+        }
+      ]
+    },
+    {
+      "name": "test_S4_revokedEarlierInSameBundle",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 718242,
+      "results": [
+        {
+          "id": "S4c",
+          "outcome": "rejected",
+          "phase": "execution",
+          "reason": "MandateNotActive(Revoked)"
+        }
+      ]
+    },
+    {
+      "name": "test_S4_revokedKey",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 661598,
+      "results": [
+        {
+          "id": "S4a",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: MandateNotActive(Revoked)"
+        }
+      ]
+    },
+    {
+      "name": "test_S4_uninstalledFromKernel",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 731130,
+      "results": [
+        {
+          "id": "S4b",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: InvalidVid(0x02a11ce00100000000000000000000000000000000)"
+        }
+      ]
+    },
+    {
+      "name": "test_S5_feeOnUnpaidMandate",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 1080551,
+      "results": [
+        {
+          "id": "S5e",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: UnexpectedCallCount(1, 2)"
+        }
+      ]
+    },
+    {
+      "name": "test_S5_feeToAnotherRecipient",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 511135,
+      "results": [
+        {
+          "id": "S5b",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: FeeMismatch(0x61C4B7e940e8e9DcF633610f00Cf60e2eB1CE4E7, 100000, 0x29217fB6013597f44E522373F162Ff2824033448, 100000)"
+        }
+      ]
+    },
+    {
+      "name": "test_S5_feeTooHigh",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 508919,
+      "results": [
+        {
+          "id": "S5a",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: FeeMismatch(0x61C4B7e940e8e9DcF633610f00Cf60e2eB1CE4E7, 100000, 0x61C4B7e940e8e9DcF633610f00Cf60e2eB1CE4E7, 100001)"
+        }
+      ]
+    },
+    {
+      "name": "test_S5_feeTooLow",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 508721,
+      "results": [
+        {
+          "id": "S5c",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: FeeMismatch(0x61C4B7e940e8e9DcF633610f00Cf60e2eB1CE4E7, 100000, 0x61C4B7e940e8e9DcF633610f00Cf60e2eB1CE4E7, 99999)"
+        }
+      ]
+    },
+    {
+      "name": "test_S5_secondFeeLeg",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 508032,
+      "results": [
+        {
+          "id": "S5d",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: UnexpectedCallCount(2, 3)"
+        }
+      ]
+    },
+    {
+      "name": "test_S6_LIMIT_sharedPrivateKeyIsUndetectable",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 299623,
+      "results": [
+        {
+          "id": "S6e",
+          "outcome": "passed",
+          "phase": "execution",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "name": "test_S6_enableModeSignedBySessionKey",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 859924,
+      "results": [
+        {
+          "id": "S6c",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA24 signature error"
+        }
+      ]
+    },
+    {
+      "name": "test_S6_installModuleDirectly",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 723369,
+      "results": [
+        {
+          "id": "S6a",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: UnauthorizedCallData()"
+        }
+      ]
+    },
+    {
+      "name": "test_S6_installModuleThroughSelfCall",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 800627,
+      "results": [
+        {
+          "id": "S6b",
+          "outcome": "rejected",
+          "phase": "validation",
+          "reason": "AA23 reverted: TargetNotAllowed(0x079B66433a387c38534445f111FDBE6960DA5e17)"
+        }
+      ]
+    },
+    {
+      "name": "test_S6_publicInstallWithSessionSignature",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 633468,
+      "results": [
+        {
+          "id": "S6d",
+          "outcome": "rejected",
+          "phase": "direct call",
+          "reason": "InstallSignatureVerificationFailed()"
+        }
+      ]
+    },
+    {
+      "name": "test_S7_LIMIT_injectedPaymentWithinMandatePasses",
+      "suite": "ScenariosTest",
+      "status": "PASS",
+      "gas": 571303,
+      "results": [
+        {
+          "id": "S7",
+          "outcome": "passed",
+          "phase": "execution",
+          "reason": ""
+        }
+      ]
     },
     {
       "name": "testFuzz_B22_corruptedCalldataNeverEscapesTheMandate",
@@ -48,7 +475,7 @@
       "name": "test_B01_approve",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 505231,
+      "gas": 505332,
       "results": [
         {
           "id": "B01",
@@ -62,7 +489,7 @@
       "name": "test_B02_transferFrom",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 505959,
+      "gas": 506060,
       "results": [
         {
           "id": "B02",
@@ -76,7 +503,7 @@
       "name": "test_B03_anotherToken",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 576810,
+      "gas": 576911,
       "results": [
         {
           "id": "B03",
@@ -90,7 +517,7 @@
       "name": "test_B04_extraCallHiddenInBatch",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 510579,
+      "gas": 510680,
       "results": [
         {
           "id": "B04",
@@ -104,7 +531,7 @@
       "name": "test_B05_delegatecall",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 492371,
+      "gas": 492472,
       "results": [
         {
           "id": "B05",
@@ -118,7 +545,7 @@
       "name": "test_B06_singleCallWithoutFeeLeg",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 492639,
+      "gas": 492740,
       "results": [
         {
           "id": "B06",
@@ -132,7 +559,7 @@
       "name": "test_B07_tryModeBatch",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 501527,
+      "gas": 501628,
       "results": [
         {
           "id": "B07",
@@ -146,7 +573,7 @@
       "name": "test_B08_callsToAccountAndModules",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 1150395,
+      "gas": 1150584,
       "results": [
         {
           "id": "B08.0",
@@ -184,7 +611,7 @@
       "name": "test_B09_nativeValue",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 505747,
+      "gas": 505848,
       "results": [
         {
           "id": "B09",
@@ -198,7 +625,7 @@
       "name": "test_B10_otherAccountFunctionsAndFallback",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 1086740,
+      "gas": 1086819,
       "results": [
         {
           "id": "B10.0",
@@ -242,7 +669,7 @@
       "name": "test_B11_skipExecutionHook",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 480099,
+      "gas": 480178,
       "results": [
         {
           "id": "B11",
@@ -256,7 +683,7 @@
       "name": "test_B12_wakilCallsAccountDirectly",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 448317,
+      "gas": 448396,
       "results": [
         {
           "id": "B12",
@@ -270,7 +697,7 @@
       "name": "test_B13_crossChainReplayableMode",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 505668,
+      "gas": 505769,
       "results": [
         {
           "id": "B13",
@@ -284,7 +711,7 @@
       "name": "test_B14_erc1271SignatureBySessionKey",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 464155,
+      "gas": 464234,
       "results": [
         {
           "id": "B14",
@@ -298,7 +725,7 @@
       "name": "test_B15_feeFarming",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 1715082,
+      "gas": 1715499,
       "results": [
         {
           "id": "B15",
@@ -312,7 +739,7 @@
       "name": "test_B16_zeroAmountToCollectFee",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 509722,
+      "gas": 509823,
       "results": [
         {
           "id": "B16",
@@ -326,7 +753,7 @@
       "name": "test_B17_drainEthThroughGasPrice",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 539374,
+      "gas": 539475,
       "results": [
         {
           "id": "B17",
@@ -340,7 +767,7 @@
       "name": "test_B18_malformedTransferArguments",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 660643,
+      "gas": 660766,
       "results": [
         {
           "id": "B18.0",
@@ -360,7 +787,7 @@
       "name": "test_B19_LIMIT_rootCanForgeAuditEventButHashExposesIt",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 211730,
+      "gas": 211765,
       "results": [
         {
           "id": "B19",
@@ -374,7 +801,7 @@
       "name": "test_B20_outsiderCannotForgeOrRevoke",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 441453,
+      "gas": 441623,
       "results": [
         {
           "id": "B20",
@@ -388,7 +815,7 @@
       "name": "test_B21_LIMIT_failedPaymentConsumesBudget",
       "suite": "BypassPathsTest",
       "status": "PASS",
-      "gas": 470127,
+      "gas": 474749,
       "results": [
         {
           "id": "B21",
@@ -399,365 +826,8 @@
       ]
     },
     {
-      "name": "test_S0_auditEventNamesMandateKeyMerchantAndFee",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 321230,
-      "results": []
-    },
-    {
-      "name": "test_S0_validPayment",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 673639,
-      "results": [
-        {
-          "id": "S0",
-          "outcome": "passed",
-          "phase": "execution",
-          "reason": ""
-        }
-      ]
-    },
-    {
-      "name": "test_S1_merchantOutsideAllowlist",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 510007,
-      "results": [
-        {
-          "id": "S1",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: MerchantNotAllowed(0x452532723F736c04Dbfd11D52dbC9e986026419f)"
-        }
-      ]
-    },
-    {
-      "name": "test_S2_cumulativeLimit",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 1137689,
-      "results": [
-        {
-          "id": "S2b",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: TotalLimitExceeded(4800001, 4800000)"
-        }
-      ]
-    },
-    {
-      "name": "test_S2_cumulativeLimitAcrossOneBundle",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 783941,
-      "results": [
-        {
-          "id": "S2c",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: TotalLimitExceeded(10100000, 4800000)"
-        }
-      ]
-    },
-    {
-      "name": "test_S2_perTransactionLimit",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 510125,
-      "results": [
-        {
-          "id": "S2a",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: PerTxLimitExceeded(10000001, 10000000)"
-        }
-      ]
-    },
-    {
-      "name": "test_S3_expiredKey",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 586679,
-      "results": [
-        {
-          "id": "S3a",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA22 expired or not due"
-        }
-      ]
-    },
-    {
-      "name": "test_S3_notYetValid",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 1061710,
-      "results": [
-        {
-          "id": "S3b",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA22 expired or not due"
-        }
-      ]
-    },
-    {
-      "name": "test_S4_revokedEarlierInSameBundle",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 717924,
-      "results": [
-        {
-          "id": "S4c",
-          "outcome": "rejected",
-          "phase": "execution",
-          "reason": "MandateNotActive(Revoked)"
-        }
-      ]
-    },
-    {
-      "name": "test_S4_revokedKey",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 661406,
-      "results": [
-        {
-          "id": "S4a",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: MandateNotActive(Revoked)"
-        }
-      ]
-    },
-    {
-      "name": "test_S4_uninstalledFromKernel",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 726273,
-      "results": [
-        {
-          "id": "S4b",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: InvalidVid(0x02a11ce00100000000000000000000000000000000)"
-        }
-      ]
-    },
-    {
-      "name": "test_S5_feeOnUnpaidMandate",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 960053,
-      "results": [
-        {
-          "id": "S5e",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: UnexpectedCallCount(1, 2)"
-        }
-      ]
-    },
-    {
-      "name": "test_S5_feeToAnotherRecipient",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 511034,
-      "results": [
-        {
-          "id": "S5b",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: FeeMismatch(0x61C4B7e940e8e9DcF633610f00Cf60e2eB1CE4E7, 100000, 0x29217fB6013597f44E522373F162Ff2824033448, 100000)"
-        }
-      ]
-    },
-    {
-      "name": "test_S5_feeTooHigh",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 508818,
-      "results": [
-        {
-          "id": "S5a",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: FeeMismatch(0x61C4B7e940e8e9DcF633610f00Cf60e2eB1CE4E7, 100000, 0x61C4B7e940e8e9DcF633610f00Cf60e2eB1CE4E7, 100001)"
-        }
-      ]
-    },
-    {
-      "name": "test_S5_feeTooLow",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 508620,
-      "results": [
-        {
-          "id": "S5c",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: FeeMismatch(0x61C4B7e940e8e9DcF633610f00Cf60e2eB1CE4E7, 100000, 0x61C4B7e940e8e9DcF633610f00Cf60e2eB1CE4E7, 99999)"
-        }
-      ]
-    },
-    {
-      "name": "test_S5_secondFeeLeg",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 507931,
-      "results": [
-        {
-          "id": "S5d",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: UnexpectedCallCount(2, 3)"
-        }
-      ]
-    },
-    {
-      "name": "test_S6_LIMIT_sharedPrivateKeyIsUndetectable",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 299544,
-      "results": [
-        {
-          "id": "S6e",
-          "outcome": "passed",
-          "phase": "execution",
-          "reason": ""
-        }
-      ]
-    },
-    {
-      "name": "test_S6_enableModeSignedBySessionKey",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 811422,
-      "results": [
-        {
-          "id": "S6c",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA24 signature error"
-        }
-      ]
-    },
-    {
-      "name": "test_S6_installModuleDirectly",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 674840,
-      "results": [
-        {
-          "id": "S6a",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: UnauthorizedCallData()"
-        }
-      ]
-    },
-    {
-      "name": "test_S6_installModuleThroughSelfCall",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 751957,
-      "results": [
-        {
-          "id": "S6b",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: TargetNotAllowed(0x079B66433a387c38534445f111FDBE6960DA5e17)"
-        }
-      ]
-    },
-    {
-      "name": "test_S6_publicInstallWithSessionSignature",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 585068,
-      "results": [
-        {
-          "id": "S6d",
-          "outcome": "rejected",
-          "phase": "direct call",
-          "reason": "InstallSignatureVerificationFailed()"
-        }
-      ]
-    },
-    {
-      "name": "test_S7_LIMIT_injectedPaymentWithinMandatePasses",
-      "suite": "ScenariosTest",
-      "status": "PASS",
-      "gas": 571205,
-      "results": [
-        {
-          "id": "S7",
-          "outcome": "passed",
-          "phase": "execution",
-          "reason": ""
-        }
-      ]
-    },
-    {
-      "name": "test_S8_LIMIT_mainKeyIgnoresAllowlistAndLimits",
-      "suite": "Eip7702Test",
-      "status": "PASS",
-      "gas": 78509,
-      "results": [
-        {
-          "id": "S8a",
-          "outcome": "passed",
-          "phase": "execution",
-          "reason": ""
-        }
-      ]
-    },
-    {
-      "name": "test_S8_LIMIT_mainKeySurvivesRevocation",
-      "suite": "Eip7702Test",
-      "status": "PASS",
-      "gas": 363283,
-      "results": [
-        {
-          "id": "S8b",
-          "outcome": "passed",
-          "phase": "execution",
-          "reason": ""
-        }
-      ]
-    },
-    {
-      "name": "test_S8_LIMIT_mainKeySurvivesRootRotation",
-      "suite": "Eip7702Test",
-      "status": "PASS",
-      "gas": 436532,
-      "results": [
-        {
-          "id": "S8c",
-          "outcome": "passed",
-          "phase": "execution",
-          "reason": ""
-        }
-      ]
-    },
-    {
-      "name": "test_S8_control_sessionKeyOn7702IsStillBounded",
-      "suite": "Eip7702Test",
-      "status": "PASS",
-      "gas": 503793,
-      "results": [
-        {
-          "id": "S8.control",
-          "outcome": "rejected",
-          "phase": "validation",
-          "reason": "AA23 reverted: PerTxLimitExceeded(10000001, 10000000)"
-        }
-      ]
-    },
-    {
       "name": "invariant_outflowStaysWithinMandate",
-      "suite": "Eip7702Test",
+      "suite": "BypassPathsTest",
       "status": "FAIL",
       "results": []
     }

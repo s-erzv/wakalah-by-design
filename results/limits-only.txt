@@ -1,0 +1,65 @@
+DIFFERENT  invariant_outflowStaysWithinMandate: assertion failed: 599970 > 500000]
+DIFFERENT  test_S5_feeTooHigh: expected rejection, but the bundle was accepted
+DIFFERENT  test_S5_feeTooLow: expected rejection, but the bundle was accepted
+DIFFERENT  test_S9_acceptingOtherTerms: acceptance went through
+DIFFERENT  test_S9_onlyTheWakilCanAccept: acceptance went through
+DIFFERENT  test_S9_paymentBeforeAcceptance: expected rejection, but the bundle was accepted
+DIFFERENT  test_S9_withdrawnOfferCannotBeAccepted: acceptance went through
+DIFFERENT  test_acceptanceEventNamesWakilAndTerms: log != expected log
+DIFFERENT  test_acceptanceNeedsAnOpenOffer: acceptance went through
+DIFFERENT  test_unclearTermsAreRejected: next call did not revert as expected
+SAME       testFuzz_B22_corruptedCalldataNeverEscapesTheMandate
+SAME       test_B01_approve
+SAME       test_B02_transferFrom
+SAME       test_B03_anotherToken
+SAME       test_B04_extraCallHiddenInBatch
+SAME       test_B05_delegatecall
+SAME       test_B06_singleCallWithoutFeeLeg
+SAME       test_B07_tryModeBatch
+SAME       test_B08_callsToAccountAndModules
+SAME       test_B09_nativeValue
+SAME       test_B10_otherAccountFunctionsAndFallback
+SAME       test_B11_skipExecutionHook
+SAME       test_B12_wakilCallsAccountDirectly
+SAME       test_B13_crossChainReplayableMode
+SAME       test_B14_erc1271SignatureBySessionKey
+SAME       test_B15_feeFarming
+SAME       test_B16_zeroAmountToCollectFee
+SAME       test_B17_drainEthThroughGasPrice
+SAME       test_B18_malformedTransferArguments
+SAME       test_B19_LIMIT_rootCanForgeAuditEventButHashExposesIt
+SAME       test_B20_outsiderCannotForgeOrRevoke
+SAME       test_B21_LIMIT_failedPaymentConsumesBudget
+SAME       test_S0_auditEventNamesMandateKeyMerchantAndFee
+SAME       test_S0_validPayment
+SAME       test_S1_merchantOutsideAllowlist
+SAME       test_S2_cumulativeLimit
+SAME       test_S2_cumulativeLimitAcrossOneBundle
+SAME       test_S2_perTransactionLimit
+SAME       test_S3_expiredKey
+SAME       test_S3_notYetValid
+SAME       test_S4_revokedEarlierInSameBundle
+SAME       test_S4_revokedKey
+SAME       test_S4_uninstalledFromKernel
+SAME       test_S5_feeOnUnpaidMandate
+SAME       test_S5_feeToAnotherRecipient
+SAME       test_S5_secondFeeLeg
+SAME       test_S6_LIMIT_sharedPrivateKeyIsUndetectable
+SAME       test_S6_enableModeSignedBySessionKey
+SAME       test_S6_installModuleDirectly
+SAME       test_S6_installModuleThroughSelfCall
+SAME       test_S6_publicInstallWithSessionSignature
+SAME       test_S7_LIMIT_injectedPaymentWithinMandatePasses
+SAME       test_S8_LIMIT_mainKeyIgnoresAllowlistAndLimits
+SAME       test_S8_LIMIT_mainKeySurvivesRevocation
+SAME       test_S8_LIMIT_mainKeySurvivesRootRotation
+SAME       test_S8_control_sessionKeyOn7702IsStillBounded
+SAME       test_VARIANT_feeUpToTheTotalLimit
+SAME       test_keyInMandateMustMatchSigner
+SAME       test_mandateIdIsNeverReused
+SAME       test_mandateWithoutHookIsUnusable
+
+agreed maximum fee: 500000
+fee actually taken: 24999997
+total limit: 25000000
+50 tests passed, 10 failed, 0 skipped

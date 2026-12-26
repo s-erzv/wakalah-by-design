@@ -5,7 +5,7 @@
 This prototype translates the conditions of a wakalah (agency) contract into payment controls for an AI agent, enforced by an ERC-4337 smart account. It accompanies a Design Science Research study and asks which conditions a contract can enforce, and which it cannot.
 
 - **Muwakkil** (principal): the user, who owns the smart account.
-- **Wakil** (agent): the service provider, who holds a limited session key.
+- **Wakil** (agent): the service provider. It accepts the mandate from its own address and gives its AI a limited session key.
 - **The AI** is the wakil's tool. Here it is simulated by a script; no LLM is used.
 
 ## Results in short
@@ -15,7 +15,8 @@ See [docs/results.md](docs/results.md) for every scenario, revert reason, gas fi
 ## Architecture
 
 ```
-muwakkil's wallet --root key--> grant / revoke --+
+wakil's own key  -------------> accept ----------+
+muwakkil's wallet --root key--> offer / revoke --+
                                                  v
 simulated agent --session key--> bundler --> EntryPoint v0.9 --> Kernel v4 account --> mIDR token
                                                                    |
@@ -29,7 +30,7 @@ Only `src/WakalahPolicy.sol` and `src/MockIDR.sol` are written for this project.
 | Path | Content |
 | --- | --- |
 | `src/`, `test/` | Policy, mock token, Foundry tests |
-| `app/scripts/` | Deploy, grant, pay, revoke, scenario runner, report |
+| `app/scripts/` | Deploy, grant (offer), accept, pay, revoke, scenario runner, report |
 | `app/src/` | Local dashboard (React, no backend) |
 | `results/` | Raw output of the runs reported in `docs/results.md` |
 
@@ -44,6 +45,7 @@ git clone --recurse-submodules <this repository> && cd wakalah-by-design
 # Contract tests
 forge test -vvv > results/forge-test-local.txt
 python3 script/mutation-test.py > results/mutation.txt   # removes each check in turn
+python3 script/limits-only.py > results/limits-only.txt  # same tests, ordinary limits only
 
 # All scenarios on a local chain with a real bundler (about 3 minutes; ports 8545 and 4337 must be free)
 cd app
@@ -59,9 +61,10 @@ pnpm run local --keep --no-scenarios   # terminal 1: chain, bundler and contract
 pnpm dev                               # terminal 2: http://127.0.0.1:5173
 ```
 
-Add the network `http://127.0.0.1:8545` (chain id 31337) to a browser wallet and use a test-only account. The wallet signs; the dashboard never sees a private key. After granting a mandate to a session key, let the simulated agent pay:
+Add the network `http://127.0.0.1:8545` (chain id 31337) to a browser wallet and use a test-only account. The wallet signs; the dashboard never sees a private key. After offering a mandate, let the wakil accept it and the simulated agent pay:
 
 ```sh
+pnpm accept --account <smart account> --mandate <id> --terms-hash <terms hash shown after offering>
 pnpm pay --account <smart account> --mandate <id> --to <merchant> --amount 50000
 ```
 

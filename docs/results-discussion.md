@@ -1,4 +1,13 @@
-## Coverage of R1 to R7
+## Ordinary limits compared with the wakalah terms
+
+`script/limits-only.py` runs the suite on a variant that keeps merchants, limits, period, gas budget and revocation, but
+drops the agreed fee, the wakil's acceptance and the ban on the provider as merchant (`results/limits-only.txt`). Everything
+about limits behaves the same. What changes: a fee above or below the agreed one is accepted, a payment works although the
+wakil never agreed, and the provider can be its own merchant. In the variant the provider took 249,999.97 mIDR as "fee" out
+of a total limit of 250,000, where the agreed terms allow at most 5,000. The variant is this repository's own baseline, not
+an existing product.
+
+## Coverage of R1 to R8
 
 "Full", "partial" and "none" describe what the contract enforces **on the session key**. None of it binds the
 holder of the account's root key.
@@ -12,8 +21,9 @@ holder of the account's root key.
 | R5 revocation | Full, once included | Refused after revocation, also later in the same bundle (S4a-c) | A payment ordered before the revocation still executes |
 | R6 no sub-delegation | Partial | The key cannot install or authorise another key on-chain (S6a-d, B08, B10, B14) | Handing over the private key itself (S6e) |
 | R7 attribution | Partial | Every payment event names mandate, key, merchant, fee and UserOp hash | Which person or AI used the key, and whether the user wanted the payment (S7) |
+| R8 offer and acceptance | Partial | No payment before the wakil's own address accepts the exact terms (S9a-d) | Who controls that address, and whether they have legal capacity |
 
-The coverage matches the hypothesis in `design.md`, section 4. The fatwa and AAOIFI sources there are still "TBD".
+The coverage of R1 to R7 matches the hypothesis in `design.md`, section 4. R8 was added later (section 8). The fatwa and AAOIFI sources there are still "TBD".
 
 ## Limits found
 
@@ -35,5 +45,6 @@ The coverage matches the hypothesis in `design.md`, section 4. The fatwa and AAO
 - The agent is a script. S7 shows what the contract does with an injected payment, not how often an AI would produce one.
 - Alto 0.0.21 cannot run its safe mode against EntryPoint v0.9 here (it fails to decode the simulation result), so local bundler runs used unsafe mode, with the trace check above covering part of the rules.
 - On the Base Sepolia fork (block 76795632, public RPC) the invariant test could not start: Forge 1.8.6 stops with "lack of funds for max fee" while preparing it, before any policy code is judged. It is counted as failed in the raw output. The property was therefore checked on the local EVM only.
-- The first Base Sepolia run was aborted and is kept in `results/e2e-84532-run1-aborted.txt`. It shows S7 as rejected and S2b as accepted. Neither was a decision of the contract: the public bundler had answered HTTP 429 (rate limit) to the S7 payment, the script wrongly counted that as a refusal, and because S7 was never paid, the S2b payment was still within the limit. The script now stops or waits on such errors. The expectations were not changed. A second run stopped halfway without an error message, after 11 scenarios as expected (`results/e2e-84532-run2-interrupted.txt`); the cause was not established. The table shows the first complete run.
+- The first Base Sepolia run was aborted and is kept in `results/e2e-84532-run1-aborted.txt`. It shows S7 as rejected and S2b as accepted. Neither was a decision of the contract: the public bundler had answered HTTP 429 (rate limit) to the S7 payment, the script wrongly counted that as a refusal, and because S7 was never paid, the S2b payment was still within the limit. The script now stops or waits on such errors. The expectations were not changed. A second run stopped halfway without an error message, after 11 scenarios as expected (`results/e2e-84532-run2-interrupted.txt`); the cause was not established. The first complete run, of the version without acceptance, is in commit 90d5b86. The table shows the first run of the version with acceptance.
+- S9b and S9c were simulated against the live chain and have no transaction hash.
 - Local gas figures exclude the L1 data fee that Base charges.

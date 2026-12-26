@@ -1,7 +1,7 @@
 // Creates and funds the muwakkil's smart account.
-import { type Address, formatEther } from "viem";
+import { type Address, type Hex, formatEther } from "viem";
 import type { PrivateKeyAccount } from "viem/accounts";
-import { type Deployment, factoryAbi, rootPackages, tokenAbi } from "../src/lib/wakalah.ts";
+import { type Deployment, factoryAbi, padId, policyAbi, rootPackages, tokenAbi } from "../src/lib/wakalah.ts";
 import type { Env } from "./env.ts";
 
 export const accountAddress = (env: Env, d: Deployment, owner: Address): Promise<Address> =>
@@ -31,6 +31,23 @@ export async function fund(env: Env, d: Deployment, account: Address, minEth: bi
     const args = [account, minTokens - tokens] as const;
     await mined(env, await env.wallet.writeContract({ address: d.token, abi: tokenAbi, functionName: "mint", args }));
   }
+}
+
+/**
+ * The wakil accepts the offer from its own address and pays the gas itself. The hash is read from the chain;
+ * the caller compares it with the terms it agreed to.
+ */
+export async function accept(env: Env, d: Deployment, account: Address, id: Hex, agreed: Hex): Promise<{ txHash: Hex; gasUsed: bigint }> {
+  const { maxFeePerGas = 0n } = await env.client.estimateFeesPerGas();
+  const minEth = maxFeePerGas * 2n * 150_000n;
+  const eth = await env.client.getBalance({ address: env.provider.address });
+  if (eth < minEth) await mined(env, await env.wallet.sendTransaction({ to: env.provider.address, value: minEth * 4n }));
+  const txHash = await env.wallet.writeContract({
+    account: env.provider, address: d.policy, abi: policyAbi, functionName: "accept", args: [account, padId(id), agreed],
+  });
+  const receipt = await env.client.waitForTransactionReceipt({ hash: txHash, confirmations: env.confirmations });
+  if (receipt.status !== "success") throw new Error(`Acceptance ${txHash} reverted`);
+  return { txHash, gasUsed: receipt.gasUsed };
 }
 
 export async function mined(env: Env, hash: `0x${string}`): Promise<void> {

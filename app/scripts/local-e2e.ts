@@ -14,6 +14,7 @@ const mnemonicKey = (index: number) =>
 const env = {
   ...process.env, RPC_URL, BUNDLER_URL,
   RELAYER_PRIVATE_KEY: mnemonicKey(0), MUWAKKIL_PRIVATE_KEY: mnemonicKey(1), WAKIL_SESSION_PRIVATE_KEY: mnemonicKey(2),
+  WAKIL_PRIVATE_KEY: mnemonicKey(5),
 };
 
 const children: ChildProcess[] = [];

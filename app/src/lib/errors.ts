@@ -1,8 +1,6 @@
 // Turns revert bytes into a readable reason, unwrapping the EntryPoint's FailedOpWithRevert.
 import { type Hex, decodeErrorResult, hexToString } from "viem";
-import { errorsAbi } from "./wakalah.ts";
-
-const STATUS = ["None", "Granted", "Active", "Revoked"];
+import { STATUS, errorsAbi } from "./wakalah.ts";
 
 export function decodeRevert(data: Hex): string {
   if (data === "0x") return "";
@@ -12,6 +10,7 @@ export function decodeRevert(data: Hex): string {
     if (errorName === "FailedOpWithRevert") return `${args[1]}: ${decodeRevert(args[2])}`;
     if (errorName === "FailedOp") return args[1];
     if (errorName === "MandateNotActive") return `MandateNotActive(${STATUS[args[1]]})`;
+    if (errorName === "MandateNotOffered") return `MandateNotOffered(${STATUS[args[1]]})`;
     return `${errorName}(${(args ?? []).map(String).join(", ")})`;
   } catch {
     return `unknown error ${data.slice(0, 74)}`;

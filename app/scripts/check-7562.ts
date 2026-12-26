@@ -37,7 +37,7 @@ const word = (s: string) => BigInt(`0x${s.replace(/^0x/, "")}`);
 const toAddress = (s: string): Address => getAddress(pad(`0x${(word(s) & ((1n << 160n) - 1n)).toString(16)}`, { size: 20 }));
 
 const env = await connect();
-type E2E = { account: Address; scenarios: { id: string; txHash?: Hex }[]; gas: { operation: string; txHash: Hex }[] };
+type E2E = { account: Address; scenarios: { id: string; txHash?: Hex }[]; gas: { operation: string; actualGasUsed?: string; txHash: Hex }[] };
 const e2e = JSON.parse(readFileSync(`${ROOT}/results/e2e-${env.chainId}.json`, "utf8")) as E2E;
 
 async function check(operation: string, txHash: Hex) {
@@ -101,7 +101,7 @@ async function check(operation: string, txHash: Hex) {
 }
 
 const operations = [];
-for (const { operation, txHash } of e2e.gas) operations.push(await check(operation, txHash));
+for (const { operation, txHash } of e2e.gas.filter((g) => g.actualGasUsed !== undefined)) operations.push(await check(operation, txHash));
 writeJson(`${ROOT}/results/erc7562-${env.chainId}.json`, {
   chainId: env.chainId, generatedAt: new Date().toISOString(),
   rules: ["OP-011 banned opcodes", "OP-012 GAS only before a call", "OP-041 no calls to addresses without code", "OP-061 no value transfers", "STO-010/STO-021 own or associated storage only"],

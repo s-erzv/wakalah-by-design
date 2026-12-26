@@ -4,7 +4,7 @@ import {
 } from "viem";
 import { entryPoint09Abi } from "viem/account-abstraction";
 import { anvil, baseSepolia } from "viem/chains";
-import { type Deployment, ENTRY_POINT, factoryAbi, mandateIdFromNonce, padId, policyAbi, rootPackages, tokenAbi } from "./wakalah.ts";
+import { type Deployment, ENTRY_POINT, factoryAbi, mandateIdFromNonce, padId, policyAbi, rootPackages, STATUS, tokenAbi } from "./wakalah.ts";
 import { buildOp, handleOpsData, hashOp, opResults } from "./ops.ts";
 import { decodeRevert } from "./errors.ts";
 
@@ -106,13 +106,14 @@ export async function mandates(s: Session) {
   return Promise.all(granted.reverse().map(async (l) => {
     const id = l.args.mandateId.slice(0, 10) as Hex;
     const state = await client.readContract({ address: s.d.policy, abi: policyAbi, functionName: "getMandate", args: [s.account, padId(id)] });
-    const status = state.status === 3 ? "Revoked" : now > state.validUntil ? "Expired" : now < state.validAfter ? "Not yet valid" : "Active";
+    const onChain = STATUS[state.status];
+    const status = onChain === "Revoked" ? onChain : onChain !== "Active" ? "Waiting for wakil" : now > state.validUntil ? "Expired" : now < state.validAfter ? "Not yet valid" : "Active";
     return { id, terms: l.args.terms, state, status } as const;
   }));
 }
 export type MandateView = Awaited<ReturnType<typeof mandates>>[number];
 
-export type AuditRow = { log: PolicyLog; mandateId: Hex; time: number; sessionKey: Address; origin?: "session key" | "not the session key" };
+export type AuditRow = { log: PolicyLog; mandateId: Hex; time: number; sessionKey?: Address; origin?: "session key" | "not the session key" };
 
 /**
  * The account owner can make the policy emit a payment event by calling it directly. For each payment, the
@@ -135,7 +136,7 @@ export async function auditLog(s: Session): Promise<AuditRow[]> {
         .find((e) => e.address.toLowerCase() === ENTRY_POINT.toLowerCase() && e.args.userOpHash === userOpHash);
       origin = op && mandateIdFromNonce(op.args.nonce) === mandateId ? "session key" : "not the session key";
     }
-    return { log, mandateId, sessionKey: log.args.sessionKey, time: await time(log.blockNumber), origin };
+    return { log, mandateId, sessionKey: "sessionKey" in log.args ? log.args.sessionKey : undefined, time: await time(log.blockNumber), origin };
   }));
   return rows.reverse();
 }

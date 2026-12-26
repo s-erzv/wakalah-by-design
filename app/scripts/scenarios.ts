@@ -1,17 +1,17 @@
-// Runs S0-S8 against a live chain and records what happened in results/e2e-<chainId>.json.
+// Runs S0-S9 against a live chain and records what happened in results/e2e-<chainId>.json.
 //
 // Every operation that should be refused is submitted twice: to the bundler, to see its answer, and directly
 // to the EntryPoint, so that the refusal is mined and has a transaction hash.
 import { execFileSync } from "node:child_process";
-import { type Address, type Hex, encodeFunctionData, erc20Abi, maxUint256, parseEther, parseUnits } from "viem";
+import { type Address, BaseError, type Hex, encodeFunctionData, erc20Abi, maxUint256, parseEther, parseUnits } from "viem";
 import { type PrivateKeyAccount, generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { decodeRevert, readableError } from "../src/lib/errors.ts";
 import type { Gas, Op } from "../src/lib/ops.ts";
 import {
   type Call, type Terms, category, executeBatch, grantCallData, newMandateId, payCallData, policyAbi, padId, revokeCallData,
-  sessionNonceKey, transferCall, withHook,
+  STATUS, sessionNonceKey, termsHash, transferCall, withHook,
 } from "../src/lib/wakalah.ts";
-import { ensureAccount, fund, mined } from "./account.ts";
+import { accept, ensureAccount, fund, mined } from "./account.ts";
 import { ROOT, connect, loadDeployment, writeJson } from "./env.ts";
 import { type Sent, type Signer, mustSend, prepare, send, sendDirect, sendViaBundler } from "./send.ts";
 
@@ -30,7 +30,8 @@ const root: Signer = { kind: "root", key: env.muwakkil };
 // Enough for every prefund below; otherwise a refusal could come from the EntryPoint (AA21), not the mandate.
 const GAS_FUNDS = parseEther(env.chainId === 31337 ? "0.1" : "0.0007");
 const rows: Row[] = [];
-const gasTable: { operation: string; actualGasUsed: bigint; transactionGasUsed: bigint; txHash: Hex; via: string }[] = [];
+// Acceptance is a plain transaction, not a UserOp, so it has no actualGasUsed.
+const gasTable: { operation: string; actualGasUsed?: bigint; transactionGasUsed: bigint; txHash: Hex; via: string }[] = [];
 
 const now = async () => Number((await env.client.getBlock()).timestamp);
 const balance = (who: Address) =>
@@ -45,7 +46,7 @@ function add(row: Omit<Row, "asExpected">): void {
 async function terms(overrides: Partial<Terms> = {}): Promise<Terms> {
   const t = await now();
   return {
-    token: d.token, sessionKey: env.wakil.address, feeRecipient: treasury, feePerPayment: idr(1_000), perTxLimit: idr(100_000),
+    token: d.token, wakil: env.provider.address, sessionKey: env.wakil.address, feeRecipient: treasury, feePerPayment: idr(1_000), perTxLimit: idr(100_000),
     totalLimit: idr(250_000), maxPayments: 10, validAfter: t - 60, validUntil: t + 86_400, gasBudget: parseEther("0.01"),
     merchants: [{ account: shop, category: category("groceries") }, { account: taxi, category: category("transport") }],
     ...overrides,
@@ -58,13 +59,35 @@ function recordGas(operation: string, sent: Extract<Sent, { status: "included" }
   });
 }
 
-async function grant(account: Address, owner: Signer, t: Terms, label?: string): Promise<Hex> {
+async function offer(account: Address, owner: Signer, t: Terms, label?: string): Promise<Hex> {
   const id = newMandateId(t);
   const sent = await mustSend(env, await prepare(env, account, 0n, grantCallData(d, id, t), owner));
   if (label) recordGas(label, sent);
   return id;
 }
 
+/** Offer by the muwakkil, then acceptance by the wakil. */
+async function grant(account: Address, owner: Signer, t: Terms): Promise<Hex> {
+  const id = await offer(account, owner, t);
+  await accept(env, d, account, id, termsHash(t));
+  return id;
+}
+
+/** A direct call to the policy that must be refused. Simulated only: no transaction is sent. */
+async function acceptRefused(id: string, scenario: string, caller: Address, mandateId: Hex, hash: Hex, reasonIncludes: string): Promise<void> {
+  const data = encodeFunctionData({ abi: policyAbi, functionName: "accept", args: [account, padId(mandateId), hash] });
+  const revert = await env.client.call({ account: caller, to: d.policy, data }).then(() => undefined, (e: unknown) => {
+    if (!(e instanceof BaseError)) throw e;
+    const raw = e.walk((x) => typeof (x as { data?: unknown }).data === "string") as { data?: Hex } | null;
+    if (!raw?.data) throw e;
+    return raw.data;
+  });
+  const reason = revert && decodeRevert(revert);
+  add({ id, requirement: "R8", scenario, expected: "rejected", observed: !reason ? "accepted" : reason.includes(reasonIncludes) ? "rejected" : "rejected for another reason", reason, phase: "simulated call", note: "Simulated against the live chain, so there is no transaction hash" });
+}
+
+// A refused payment cannot be estimated, and no payment has been accepted yet at that point.
+const OFFERED_GAS: Gas = { verificationGasLimit: 400_000n, callGasLimit: 300_000n, preVerificationGas: 120_000n };
 let sessionGas: Gas | undefined; // taken from the first accepted payment, reused for ops that cannot be estimated
 const sessionOp = (account: Address, id: Hex, callData: Hex, lane = 0) =>
   prepare(env, account, sessionNonceKey(id, lane), callData, wakil, sessionGas);
@@ -109,8 +132,14 @@ async function waitUntilAfter(timestamp: number): Promise<void> {
 
 const account = await ensureAccount(env, d, env.muwakkil, GAS_FUNDS, idr(5_000_000));
 const main = await terms();
-const mandate = await grant(account, root, main, "Grant mandate (2 merchants)");
 const pay = (to: Address, amount: bigint, t = main) => payCallData(t, to, amount);
+
+const mandate = await offer(account, root, main, "Offer mandate (2 merchants)");
+await rejected("S9a", "R8", "Payment before the wakil accepts", await prepare(env, account, sessionNonceKey(mandate), pay(shop, idr(50_000)), wakil, OFFERED_GAS), "MandateNotActive(Offered)");
+await acceptRefused("S9b", "The AI's session key accepts for the wakil", env.wakil.address, mandate, termsHash(main), "NotWakil");
+await acceptRefused("S9c", "The wakil accepts other terms (double ujrah)", env.provider.address, mandate, termsHash({ ...main, feePerPayment: idr(2_000) }), "TermsMismatch");
+const acceptance = await accept(env, d, account, mandate, termsHash(main));
+gasTable.push({ operation: "Accept mandate (wakil's own transaction)", transactionGasUsed: acceptance.gasUsed, txHash: acceptance.txHash, via: "direct" });
 
 const first = await prepare(env, account, sessionNonceKey(mandate), pay(shop, idr(50_000)), wakil);
 sessionGas = { verificationGasLimit: first.verificationGasLimit, callGasLimit: first.callGasLimit, preVerificationGas: (first.preVerificationGas * 13n) / 10n };
@@ -192,7 +221,7 @@ async function mainKeyTransfer(id: string, requirement: string, scenario: string
 await mainKeyTransfer("S8a", "R1, R2", "Main EOA key pays a non-merchant above every limit", idr(500_000));
 await mustSend(env, await prepare(env, eoa.address, 0n, revokeCallData(d, eoaMandate), eoaRoot));
 const { status } = await env.client.readContract({ address: d.policy, abi: policyAbi, functionName: "getMandate", args: [eoa.address, padId(eoaMandate)] });
-if (status !== 3) throw new Error("The EIP-7702 mandate is not revoked");
+if (STATUS[status] !== "Revoked") throw new Error("The EIP-7702 mandate is not revoked");
 await mainKeyTransfer("S8b", "R5", "Main EOA key still pays after the mandate is revoked", idr(1_000));
 
 /*------------------------------ output ------------------------------*/

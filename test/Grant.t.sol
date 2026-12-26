@@ -38,6 +38,22 @@ contract GrantTest is WakalahTestBase {
         _assertTermsRejected(t, "merchant is feeRecipient");
 
         t = _terms();
+        t.wakil = address(0);
+        _assertTermsRejected(t, "wakil");
+
+        t = _terms();
+        t.wakil = address(account);
+        _assertTermsRejected(t, "wakil");
+
+        t = _terms();
+        t.wakil = t.sessionKey; // the AI's key must not be able to accept for the provider
+        _assertTermsRejected(t, "wakil");
+
+        t = _terms();
+        t.merchants[1].account = provider;
+        _assertTermsRejected(t, "merchant is wakil");
+
+        t = _terms();
         t.merchants[1].account = shop;
         _assertTermsRejected(t, "duplicate merchant");
 

@@ -36,6 +36,7 @@ export async function connect() {
     confirmations: chainId === 31337 ? 1 : 3,
     wallet: createWalletClient({ chain, transport: http(rpcUrl), account: relayer, pollingInterval }),
     muwakkil: privateKeyToAccount(required("MUWAKKIL_PRIVATE_KEY") as Hex),
+    provider: privateKeyToAccount(required("WAKIL_PRIVATE_KEY") as Hex),
     wakil: privateKeyToAccount(required("WAKIL_SESSION_PRIVATE_KEY") as Hex),
     bundlerUrl: process.env.BUNDLER_URL || undefined,
   };

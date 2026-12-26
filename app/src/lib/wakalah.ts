@@ -22,6 +22,7 @@ export type Deployment = {
 
 export type Terms = {
   token: Address;
+  wakil: Address;
   sessionKey: Address;
   feeRecipient: Address;
   feePerPayment: bigint;
@@ -35,16 +36,18 @@ export type Terms = {
 };
 
 const TERMS =
-  "(address token,address sessionKey,address feeRecipient,uint128 feePerPayment,uint128 perTxLimit,uint128 totalLimit,uint32 maxPayments,uint48 validAfter,uint48 validUntil,uint128 gasBudget,(address account,bytes32 category)[] merchants)";
+  "(address token,address wakil,address sessionKey,address feeRecipient,uint128 feePerPayment,uint128 perTxLimit,uint128 totalLimit,uint32 maxPayments,uint48 validAfter,uint48 validUntil,uint128 gasBudget,(address account,bytes32 category)[] merchants)";
 
 export const policyAbi = parseAbi([
   "struct Merchant { address account; bytes32 category; }",
-  "struct Terms { address token; address sessionKey; address feeRecipient; uint128 feePerPayment; uint128 perTxLimit; uint128 totalLimit; uint32 maxPayments; uint48 validAfter; uint48 validUntil; uint128 gasBudget; Merchant[] merchants; }",
-  "struct Mandate { address token; uint8 status; uint48 validAfter; uint32 maxPayments; address sessionKey; uint48 validUntil; uint32 paymentCount; address feeRecipient; uint128 feePerPayment; uint128 perTxLimit; uint128 totalLimit; uint128 spent; uint128 gasBudget; uint128 gasCommitted; }",
+  "struct Terms { address token; address wakil; address sessionKey; address feeRecipient; uint128 feePerPayment; uint128 perTxLimit; uint128 totalLimit; uint32 maxPayments; uint48 validAfter; uint48 validUntil; uint128 gasBudget; Merchant[] merchants; }",
+  "struct Mandate { address token; uint8 status; uint48 validAfter; uint32 maxPayments; address sessionKey; uint48 validUntil; uint32 paymentCount; address feeRecipient; uint128 feePerPayment; uint128 perTxLimit; uint128 totalLimit; uint128 spent; uint128 gasBudget; uint128 gasCommitted; address wakil; bytes32 termsHash; }",
   "function revoke(bytes32 mandateId)",
   "function getMandate(address account, bytes32 mandateId) view returns (Mandate)",
   "event MandateGranted(address indexed account, bytes32 indexed mandateId, address indexed sessionKey, bytes32 termsHash, Terms terms)",
-  "event MandateActivated(address indexed account, bytes32 indexed mandateId, address indexed sessionKey)",
+  "function accept(address account, bytes32 mandateId, bytes32 termsHash)",
+  "event MandateOffered(address indexed account, bytes32 indexed mandateId, address indexed wakil, bytes32 termsHash)",
+  "event MandateAccepted(address indexed account, bytes32 indexed mandateId, address indexed wakil, bytes32 termsHash)",
   "event MandateRevoked(address indexed account, bytes32 indexed mandateId, address indexed sessionKey)",
   "event MandatePayment(address indexed account, bytes32 indexed mandateId, address indexed merchant, address sessionKey, bytes32 category, address token, uint256 amount, address feeRecipient, uint256 fee, bytes32 userOpHash)",
 ]);
@@ -52,6 +55,9 @@ export const policyAbi = parseAbi([
 // Every error the scenarios can surface: the policy's, Kernel's, the EntryPoint's and the token's.
 export const errorsAbi = parseAbi([
   "error MandateNotActive(bytes32 mandateId, uint8 status)",
+  "error MandateNotOffered(bytes32 mandateId, uint8 status)",
+  "error NotWakil(address expected, address actual)",
+  "error TermsMismatch(bytes32 expected, bytes32 actual)",
   "error ValidationModeNotAllowed(bytes1 mode)",
   "error AccountFunctionNotAllowed(bytes4 outer, bytes4 inner)",
   "error ExecutionModeNotAllowed(bytes32 mode)",
@@ -102,6 +108,12 @@ const EXECUTE_USER_OP_SELECTOR: Hex = "0x8dd7712f";
 
 export const padId = (id: Hex): Hex => pad(id, { dir: "right", size: 32 });
 const permissionVid = (id: Hex): Hex => pad(concat(["0x02", id]), { dir: "right", size: 21 });
+
+/** WakalahPolicy.Status, in contract order. */
+export const STATUS = ["None", "Granted", "Offered", "Active", "Revoked"] as const;
+
+/** What the wakil accepts: must equal the hash in MandateOffered. */
+export const termsHash = (terms: Terms): Hex => keccak256(encodeAbiParameters(parseAbiParameters(TERMS), [terms]));
 
 /** Mandate ids are the first 4 bytes of a hash over the terms and a random salt. */
 export function newMandateId(terms: Terms): Hex {
