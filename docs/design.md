@@ -127,7 +127,17 @@ Installing a mandate in the same UserOp that creates the account would need a st
 - Rejected attempts normally never reach the chain, so they leave no on-chain log.
 - A payment that passes validation but fails in execution still consumes budget.
 
-## 8. Sources checked (2026-12-26)
+## 8. Changes after the first version
+
+The mapping in section 4 is the hypothesis as written before testing and is left unchanged.
+
+- **UserOp hash in the payment event.** While writing the tests it turned out that the root key can call the
+  policy directly and emit a false `MandatePayment`. The event now carries the EntryPoint's current UserOp
+  hash, so a false event can be told apart from a real one. It still cannot be prevented.
+- **Bundler.** Alto's safe mode does not work with EntryPoint v0.9 in the version used, so ERC-7562 rules are
+  checked from opcode traces (`app/scripts/check-7562.ts`).
+
+## 9. Sources checked (2026-12-26)
 
 - Kernel: https://github.com/zerodevapp/kernel (README, `src/`)
 - Plugins: https://github.com/zerodevapp/kernel-7579-plugins
