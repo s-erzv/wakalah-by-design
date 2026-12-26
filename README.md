@@ -68,6 +68,11 @@ pnpm pay --account <smart account> --mandate <id> --to <merchant> --amount 50000
 ### Base Sepolia
 
 ```sh
+# Fork tests. The invariant test cannot start on a fork, see docs/results.md
+forge test -vvv --fork-url https://sepolia.base.org --fork-block-number 76795632 > results/forge-test-fork.txt
+(cd app && pnpm collect forge-test-fork)
+
+# Real testnet
 cp .env.example .env     # RPC, bundler and new keys that are empty on every mainnet
 forge build
 cd app && pnpm run deploy && pnpm scenarios && pnpm report

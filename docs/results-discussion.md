@@ -34,4 +34,5 @@ The coverage matches the hypothesis in `design.md`, section 4. The fatwa and AAO
 - One token, one account type, one signature scheme (ECDSA). A token with transfer fees or hooks was not tested.
 - The agent is a script. S7 shows what the contract does with an injected payment, not how often an AI would produce one.
 - Alto 0.0.21 cannot run its safe mode against EntryPoint v0.9 here (it fails to decode the simulation result), so local bundler runs used unsafe mode, with the trace check above covering part of the rules.
+- On the Base Sepolia fork (block 76795632, public RPC) the invariant test could not start: Forge 1.8.6 stops with "lack of funds for max fee" while preparing it, before any policy code is judged. It is counted as failed in the raw output. The property was therefore checked on the local EVM only.
 - Local gas figures exclude the L1 data fee that Base charges.
