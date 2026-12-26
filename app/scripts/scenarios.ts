@@ -156,7 +156,7 @@ const revocation = await mustSend(env, await prepare(env, account, 0n, revokeCal
 recordGas("Revoke mandate", revocation);
 await rejected("S4a", "R5", "Key used after revocation", await sessionOp(account, mandate, pay(shop, idr(1_000))), "MandateNotActive(Revoked)");
 
-const short = await terms({ validUntil: (await now()) + 90 });
+const short = await terms({ validUntil: (await now()) + (env.chainId === 31337 ? 90 : 420) });
 const shortMandate = await grant(account, root, short);
 await accepted("S3+", "R3", "Short mandate, before expiry (positive pair of S3a)", await sessionOp(account, shortMandate, pay(shop, idr(1_000), short)), { to: shop, amount: idr(1_000) });
 console.log("Waiting for the short mandate to expire...");

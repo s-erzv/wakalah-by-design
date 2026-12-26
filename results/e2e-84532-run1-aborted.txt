@@ -1,0 +1,30 @@
+$ tsx --env-file-if-exists=../.env scripts/scenarios.ts
+Created smart account 0xc842dca81976Cfecf0A27B80C52d8425DCe9141e
+Funded 0xc842dca81976Cfecf0A27B80C52d8425DCe9141e with 0.0007 test ETH for gas
+as expected S0         accepted  Valid payment
+as expected S1         rejected  Merchant outside the allowlist | AA23 reverted: MerchantNotAllowed(0xBfe24Bf9Ff1A2629BBE9cfe7ca2aF03475941609)
+as expected S2a        rejected  Above the per-payment limit | AA23 reverted: PerTxLimitExceeded(10000001, 10000000)
+as expected S5a        rejected  Fee higher than agreed | AA23 reverted: FeeMismatch(0x3811D2FE1c4FDfbC5F6D276F953258064759F910, 100000, 0x3811D2FE1c4FDfbC5F6D276F953258064759F910, 100001)
+as expected S5b        rejected  Fee to another recipient | AA23 reverted: FeeMismatch(0x3811D2FE1c4FDfbC5F6D276F953258064759F910, 100000, 0x539cb3306202AAC5B7b7C180772A8CE2B4E47f37, 100000)
+as expected S6a        rejected  Session key installs another key directly | AA23 reverted: UnauthorizedCallData()
+as expected S6b        rejected  Session key installs another key through a self-call | AA23 reverted: TargetNotAllowed(0xc842dca81976Cfecf0A27B80C52d8425DCe9141e)
+as expected B01        rejected  approve instead of transfer | AA23 reverted: TokenFunctionNotAllowed(0x095ea7b3)
+UNEXPECTED  S7         rejected  Injected payment: allowed merchant, within limits, not requested by the user
+UNEXPECTED  S2b        accepted  Above the cumulative limit
+app/scripts/send.ts:26
+  if (body.error) throw new RpcError(body.error.code, body.error.message, body.error.data);
+                        ^
+
+RpcError
+    at bundlerRpc (app/scripts/send.ts:26:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async estimateGas (app/scripts/send.ts:53:13)
+    at async prepare (app/scripts/send.ts:65:34)
+    at async grant (app/scripts/scenarios.ts:63:36)
+    at async <anonymous> (app/scripts/scenarios.ts:142:16) {
+  code: undefined,
+  data: undefined
+}
+
+Node.js v24.22.2
+[ELIFECYCLE] Command failed with exit code 1.

@@ -18,13 +18,22 @@ class RpcError extends Error {
 }
 
 export async function bundlerRpc<T>(url: string, method: string, params: unknown[]): Promise<T> {
-  const response = await fetch(url, {
-    method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  });
-  const body = await response.json() as { result?: T; error?: { code: number; message: string; data?: unknown } };
-  if (body.error) throw new RpcError(body.error.code, body.error.message, body.error.data);
-  return body.result as T;
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    });
+    if (response.status === 429 && attempt < 10) {
+      const seconds = Number(response.headers.get("retry-after")) || 30;
+      console.log(`  bundler rate limit, waiting ${seconds}s`);
+      await new Promise((r) => setTimeout(r, (seconds + 1) * 1_000));
+      continue;
+    }
+    const body = await response.json() as { result?: T; error?: { code: number; message: string; data?: unknown } };
+    if (!response.ok && typeof body.error?.code !== "number") throw new Error(`Bundler HTTP ${response.status}: ${JSON.stringify(body.error)}`);
+    if (body.error) throw new RpcError(body.error.code, body.error.message, body.error.data);
+    return body.result as T;
+  }
 }
 
 export async function fees(env: Env): Promise<Fees> {
@@ -66,15 +75,16 @@ export async function prepare(
   return signOp(env, draft, signer);
 }
 
-export async function sendViaBundler(env: Env, op: Op, timeoutMs = 90_000): Promise<Sent> {
+export async function sendViaBundler(env: Env, op: Op, timeoutMs = 300_000): Promise<Sent> {
   let hash: Hex;
   try {
     hash = await bundlerRpc<Hex>(env.bundlerUrl!, "eth_sendUserOperation", [opToRpc(op), ENTRY_POINT]);
   } catch (e) {
-    if (!(e instanceof RpcError)) throw e;
+    // Only a failed validation counts as a refusal. Anything else (rate limit, outage) must stop the run.
+    if (!(e instanceof RpcError) || !/AA\d\d|revert/i.test(e.message)) throw e;
     return { status: "rejected", via: "bundler", error: e.message, revertData: findRevertData(`${e.message} ${JSON.stringify(e.data)}`) };
   }
-  for (const end = Date.now() + timeoutMs; Date.now() < end; await new Promise((r) => setTimeout(r, 500))) {
+  for (const end = Date.now() + timeoutMs; Date.now() < end; await new Promise((r) => setTimeout(r, env.chainId === 31337 ? 500 : 4_000))) {
     const found = await bundlerRpc<{ receipt: { transactionHash: Hex } } | null>(env.bundlerUrl!, "eth_getUserOperationReceipt", [hash]);
     if (found) return included(env, found.receipt.transactionHash, "bundler", hash);
   }
