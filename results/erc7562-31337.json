@@ -1,0 +1,58 @@
+{
+  "chainId": 31337,
+  "generatedAt": "2026-12-26T10:13:34.378Z",
+  "rules": [
+    "OP-011 banned opcodes",
+    "OP-012 GAS only before a call",
+    "OP-041 no calls to addresses without code",
+    "OP-061 no value transfers",
+    "STO-010/STO-021 own or associated storage only"
+  ],
+  "operations": [
+    {
+      "operation": "Grant mandate (2 merchants)",
+      "txHash": "0xa3e095c7ec1bfeff8bcc656142a93d192cb11143dd6a521f585ff828af513f56",
+      "validationSteps": 2111,
+      "storageAccesses": {
+        "own": 3,
+        "associated": 3
+      },
+      "contractsCalled": [
+        "0x2697Ad42B0Ea2B869518cD87796F279ac277Fea5",
+        "0x97f3F4840c0673b5d986F6494E31410aBb0153c6",
+        "0x433709009B8330FDa32311DF1C2AFA402eD8D009"
+      ],
+      "violations": []
+    },
+    {
+      "operation": "Payment with ujrah (session key)",
+      "txHash": "0xba22eeef3a610e0c97284558688e0f7aeeed7140acb068b4785c62833007c178",
+      "validationSteps": 4963,
+      "storageAccesses": {
+        "own": 13,
+        "associated": 19
+      },
+      "contractsCalled": [
+        "0x2697Ad42B0Ea2B869518cD87796F279ac277Fea5",
+        "0x52B8Fa1E04646791c060bd7955a7Bf14bA2e58a7",
+        "0xB1a6613b5bcdb19Af7087af464AF72fDA33E054f",
+        "0x433709009B8330FDa32311DF1C2AFA402eD8D009"
+      ],
+      "violations": []
+    },
+    {
+      "operation": "Revoke mandate",
+      "txHash": "0x6d2fe0999e82ae1404ab54fd80b9562bee9d113ab5359fe0090823032f18f4e2",
+      "validationSteps": 2037,
+      "storageAccesses": {
+        "own": 3,
+        "associated": 1
+      },
+      "contractsCalled": [
+        "0x2697Ad42B0Ea2B869518cD87796F279ac277Fea5",
+        "0x97f3F4840c0673b5d986F6494E31410aBb0153c6"
+      ],
+      "violations": []
+    }
+  ]
+}

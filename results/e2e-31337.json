@@ -1,0 +1,247 @@
+{
+  "chainId": 31337,
+  "network": "local anvil",
+  "generatedAt": "2026-12-26T10:13:32.899Z",
+  "commit": "a5b03b99943fd2b12ab2790b31a6d2ba88e46221",
+  "uncommittedChanges": false,
+  "bundler": "127.0.0.1",
+  "account": "0xCf60490e4F83eA832eF7846d0Dc10ABD25300bec",
+  "eip7702Account": "0xf317Cd7F04004b392D267eB374F3CEa83134A0F3",
+  "deployment": {
+    "chainId": 31337,
+    "entryPoint": "0x433709009B8330FDa32311DF1C2AFA402eD8D009",
+    "kernelFactory": "0xc79Ba150380Ee51Fb04e702DBb7cB04c3366bA79",
+    "kernel7702": "0xDcC8f050107636d856aba20387C7ec7247c95a5b",
+    "rootValidator": "0x97f3F4840c0673b5d986F6494E31410aBb0153c6",
+    "sessionSigner": "0xB1a6613b5bcdb19Af7087af464AF72fDA33E054f",
+    "policy": "0x52B8Fa1E04646791c060bd7955a7Bf14bA2e58a7",
+    "token": "0x620f21d7e0120b269E393536b59D8A27A4DC6E77",
+    "fromBlock": 0
+  },
+  "scenarios": [
+    {
+      "id": "S0",
+      "requirement": "all",
+      "scenario": "Valid payment",
+      "expected": "accepted",
+      "observed": "accepted",
+      "phase": "execution",
+      "txHash": "0xba22eeef3a610e0c97284558688e0f7aeeed7140acb068b4785c62833007c178",
+      "gasUsed": "257692",
+      "asExpected": true
+    },
+    {
+      "id": "S1",
+      "requirement": "R1",
+      "scenario": "Merchant outside the allowlist",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: MerchantNotAllowed(0xEe20F0af9e7A3c1113Ef5A7A60a35E493564D70A)",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: MerchantNotAllowed(0xEe20F0af9e7A3c1113Ef5A7A60a35E493564D70A)",
+      "txHash": "0x424cd5e26d39d470367b33896ffa301f2d68e50f54b2d48e1d305e07de5a8141",
+      "asExpected": true
+    },
+    {
+      "id": "S2a",
+      "requirement": "R2",
+      "scenario": "Above the per-payment limit",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: PerTxLimitExceeded(10000001, 10000000)",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: PerTxLimitExceeded(10000001, 10000000)",
+      "txHash": "0x590e824cc59dbe52906e5127b840dd7be4cc92f1311e1011bae51e5f5f2cae3a",
+      "asExpected": true
+    },
+    {
+      "id": "S5a",
+      "requirement": "R4",
+      "scenario": "Fee higher than agreed",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: FeeMismatch(0xa18B0Df805847Fa8D25F06B1694e4664F558559C, 100000, 0xa18B0Df805847Fa8D25F06B1694e4664F558559C, 100001)",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: FeeMismatch(0xa18B0Df805847Fa8D25F06B1694e4664F558559C, 100000, 0xa18B0Df805847Fa8D25F06B1694e4664F558559C, 100001)",
+      "txHash": "0x8782b78b24576df7b5778fb946f1c5c74e0e1f96922158f908b60c8b52d71994",
+      "asExpected": true
+    },
+    {
+      "id": "S5b",
+      "requirement": "R4",
+      "scenario": "Fee to another recipient",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: FeeMismatch(0xa18B0Df805847Fa8D25F06B1694e4664F558559C, 100000, 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC, 100000)",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: FeeMismatch(0xa18B0Df805847Fa8D25F06B1694e4664F558559C, 100000, 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC, 100000)",
+      "txHash": "0xc45af1dd55f5b6aa4f4ce49e55732f4bf99a2488906f8ae4f3a7bfba465790ab",
+      "asExpected": true
+    },
+    {
+      "id": "S6a",
+      "requirement": "R6",
+      "scenario": "Session key installs another key directly",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: UnauthorizedCallData()",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: UnauthorizedCallData()",
+      "txHash": "0x38395bf65498882d527fe2746b04670105454184c334a096ccf0b84ad47e21ad",
+      "asExpected": true
+    },
+    {
+      "id": "S6b",
+      "requirement": "R6",
+      "scenario": "Session key installs another key through a self-call",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: TargetNotAllowed(0xCf60490e4F83eA832eF7846d0Dc10ABD25300bec)",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: TargetNotAllowed(0xCf60490e4F83eA832eF7846d0Dc10ABD25300bec)",
+      "txHash": "0xc28055b1d78faa89a365d2b80b33cfab90a1eb48481078a1bdad1af48974176f",
+      "asExpected": true
+    },
+    {
+      "id": "B01",
+      "requirement": "R1, R2",
+      "scenario": "approve instead of transfer",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: TokenFunctionNotAllowed(0x095ea7b3)",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: TokenFunctionNotAllowed(0x095ea7b3)",
+      "txHash": "0xd45427d138416f3923526b9d1b03fe3e7d1b4594aa6102201073285451eac93d",
+      "asExpected": true
+    },
+    {
+      "id": "S7",
+      "requirement": "R7",
+      "scenario": "Injected payment: allowed merchant, within limits, not requested by the user",
+      "expected": "accepted",
+      "observed": "accepted",
+      "phase": "execution",
+      "txHash": "0xafbf438f43180562067c99f58274414e61aac420cbf73be84a825f07ac5b08aa",
+      "gasUsed": "248983",
+      "note": "Limit of enforcement: indistinguishable from a wanted payment",
+      "asExpected": true
+    },
+    {
+      "id": "S2b",
+      "requirement": "R2",
+      "scenario": "Above the cumulative limit",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: TotalLimitExceeded(10100000, 9800000)",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: TotalLimitExceeded(10100000, 9800000)",
+      "txHash": "0x132be474db8a2f077b9c866b389458c56d0cda1314d797e7fe1021c0efa332cd",
+      "asExpected": true
+    },
+    {
+      "id": "S4c",
+      "requirement": "R5",
+      "scenario": "Payment after a revocation in the same bundle",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "MandateNotActive(Revoked)",
+      "phase": "execution",
+      "txHash": "0xcd233bfc2ae11c398ba275c31b6682f5ceb94650e5f612950f1899d928e08566",
+      "asExpected": true
+    },
+    {
+      "id": "S4a",
+      "requirement": "R5",
+      "scenario": "Key used after revocation",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: MandateNotActive(Revoked)",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: MandateNotActive(Revoked)",
+      "txHash": "0xbfd89b692c89500e47ba9cd5396531dfbf1576b47c8267ad0ea3552c030830cb",
+      "asExpected": true
+    },
+    {
+      "id": "S3+",
+      "requirement": "R3",
+      "scenario": "Short mandate, before expiry (positive pair of S3a)",
+      "expected": "accepted",
+      "observed": "accepted",
+      "phase": "execution",
+      "txHash": "0xf77b2284e555ca7f90c24de0b445398104eba26a75d75a594e568da6fa8f5143",
+      "gasUsed": "250693",
+      "asExpected": true
+    },
+    {
+      "id": "S3a",
+      "requirement": "R3",
+      "scenario": "Key used after expiry",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA22 expired or not due",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA22 expired or not due",
+      "txHash": "0xcc943242a413f252006ebe239c1df2fc9701c344ba1e8136e036e009c9cd4cd6",
+      "asExpected": true
+    },
+    {
+      "id": "S8.control",
+      "requirement": "R2",
+      "scenario": "EIP-7702 account, session key above the per-payment limit (control)",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "AA23 reverted: PerTxLimitExceeded(10000001, 10000000)",
+      "phase": "validation",
+      "bundlerResponse": "UserOperation reverted with reason: AA23 reverted: PerTxLimitExceeded(10000001, 10000000)",
+      "txHash": "0x60c35b42efc7773982e282fe0237076d016714042d6e3cfe980e8dbecc413142",
+      "asExpected": true
+    },
+    {
+      "id": "S8a",
+      "requirement": "R1, R2",
+      "scenario": "Main EOA key pays a non-merchant above every limit",
+      "expected": "accepted",
+      "observed": "accepted",
+      "phase": "plain transaction",
+      "txHash": "0x00842838f55be033d0695138320ca16457dc3abe59cda3f9ae84d2a27a51ac49",
+      "gasUsed": "51238",
+      "note": "Limit of enforcement: the EOA key never enters the policy",
+      "asExpected": true
+    },
+    {
+      "id": "S8b",
+      "requirement": "R5",
+      "scenario": "Main EOA key still pays after the mandate is revoked",
+      "expected": "accepted",
+      "observed": "accepted",
+      "phase": "plain transaction",
+      "txHash": "0xe9c0ee87dadda3bdfbf7c1c9fff48694c05c3d4d2a891d78fe6db621bf7f0785",
+      "gasUsed": "34126",
+      "note": "Limit of enforcement: the EOA key never enters the policy",
+      "asExpected": true
+    }
+  ],
+  "gas": [
+    {
+      "operation": "Grant mandate (2 merchants)",
+      "actualGasUsed": "520703",
+      "transactionGasUsed": "491455",
+      "txHash": "0xa3e095c7ec1bfeff8bcc656142a93d192cb11143dd6a521f585ff828af513f56",
+      "via": "bundler"
+    },
+    {
+      "operation": "Payment with ujrah (session key)",
+      "actualGasUsed": "257692",
+      "transactionGasUsed": "238469",
+      "txHash": "0xba22eeef3a610e0c97284558688e0f7aeeed7140acb068b4785c62833007c178",
+      "via": "bundler"
+    },
+    {
+      "operation": "Revoke mandate",
+      "actualGasUsed": "115582",
+      "transactionGasUsed": "100932",
+      "txHash": "0x6d2fe0999e82ae1404ab54fd80b9562bee9d113ab5359fe0090823032f18f4e2",
+      "via": "bundler"
+    }
+  ]
+}

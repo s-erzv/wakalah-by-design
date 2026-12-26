@@ -1,0 +1,29 @@
+PASS      baseline (no change)
+KILLED    R1 merchant allowlist: invariant_outflowStaysWithinMandate, test_S1_merchantOutsideAllowlist
+KILLED    R2 per-payment limit: test_S2_perTransactionLimit, test_S8_control_sessionKeyOn7702IsStillBounded
+KILLED    R2 cumulative limit: test_S2_cumulativeLimit, test_S2_cumulativeLimitAcrossOneBundle
+KILLED    R2 spent not written: test_B21_LIMIT_failedPaymentConsumesBudget, test_S2_cumulativeLimit, test_S2_cumulativeLimitAcrossOneBundle
+KILLED    R2 fee not counted: test_B21_LIMIT_failedPaymentConsumesBudget, test_S2_cumulativeLimit, test_S2_cumulativeLimitAcrossOneBundle
+KILLED    R2 payment count: test_B15_feeFarming
+KILLED    R2 gas budget: test_B17_drainEthThroughGasPrice
+KILLED    R2 zero amount: test_B16_zeroAmountToCollectFee
+KILLED    R3 validUntil not returned: test_S3_expiredKey
+KILLED    R3 validAfter not returned: test_S3_notYetValid
+KILLED    R4 fee amount: test_S5_feeTooHigh, test_S5_feeTooLow
+KILLED    R4 fee recipient: test_S5_feeToAnotherRecipient
+KILLED    R5 status in validation: test_S4_revokedKey, test_S8_LIMIT_mainKeySurvivesRevocation, test_mandateWithoutHookIsUnusable
+KILLED    R5 status in execution: test_B20_outsiderCannotForgeOrRevoke, test_S4_revokedEarlierInSameBundle
+KILLED    R7 key binding: test_keyInMandateMustMatchSigner
+KILLED    R7 userOpHash: test_B19_LIMIT_rootCanForgeAuditEventButHashExposesIt, test_S0_auditEventNamesMandateKeyMerchantAndFee, test_S7_LIMIT_injectedPaymentWithinMandatePasses
+KILLED    shape: call target: test_B03_anotherToken, test_B08_callsToAccountAndModules, test_S6_installModuleThroughSelfCall
+KILLED    shape: token function: test_B01_approve, test_B02_transferFrom
+KILLED    shape: native value: test_B09_nativeValue
+KILLED    shape: call count: test_B04_extraCallHiddenInBatch, test_S5_feeOnUnpaidMandate, test_S5_secondFeeLeg
+KILLED    shape: execution mode: test_B05_delegatecall, test_B06_singleCallWithoutFeeLeg, test_B07_tryModeBatch
+KILLED    shape: validation mode: test_B13_crossChainReplayableMode
+KILLED    shape: transfer length: test_B18_malformedTransferArguments
+KILLED    shape: dirty recipient: test_B18_malformedTransferArguments
+KILLED    ERC-1271 refusal: test_B14_erc1271SignatureBySessionKey
+KILLED    mandate id reuse: test_mandateIdIsNeverReused
+
+26/26 mutants killed
