@@ -4,6 +4,7 @@ test = "test"
 script = "script"
 out = "out"
 libs = ["lib"]
+auto_detect_remappings = false
 # Same compiler settings as the pinned Kernel v4.0 (lib/kernel/foundry.toml)
 solc_version = "0.8.33"
 evm_version = "prague"

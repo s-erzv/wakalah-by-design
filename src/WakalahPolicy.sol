@@ -12,6 +12,10 @@ interface IECDSASigner {
     function signer(bytes32 id, address wallet) external view returns (address);
 }
 
+interface IEntryPointUserOpHash {
+    function getCurrentUserOpHash() external view returns (bytes32);
+}
+
 /// @title WakalahPolicy
 /// @notice Enforces the terms of a wakalah mandate on a Kernel v4 session key.
 ///         Research prototype, unaudited, testnet only.
@@ -87,7 +91,11 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
     );
     event MandateActivated(address indexed account, bytes32 indexed mandateId, address indexed sessionKey);
     event MandateRevoked(address indexed account, bytes32 indexed mandateId, address indexed sessionKey);
-    /// @notice Emitted in the execution phase, so it exists only if the payment succeeded.
+    /// @notice Emitted in the execution phase, so it is rolled back if the payment fails.
+    /// @dev Audit rule: accept this event only if `userOpHash` matches a successful UserOperationEvent in
+    ///      the same transaction whose nonce carries `mandateId`. The account's own root key can call
+    ///      preCheck directly and emit this event without a payment, but then the hash belongs to a root
+    ///      UserOp, or is zero.
     event MandatePayment(
         address indexed account,
         bytes32 indexed mandateId,
@@ -97,7 +105,8 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
         address token,
         uint256 amount,
         address feeRecipient,
-        uint256 fee
+        uint256 fee,
+        bytes32 userOpHash
     );
 
     /*//////////////////////////////////////////////////////////////
@@ -152,8 +161,15 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
                                 STORAGE
     //////////////////////////////////////////////////////////////*/
 
+    IEntryPointUserOpHash public immutable ENTRY_POINT;
+
     mapping(bytes32 mandateId => mapping(address account => Mandate)) internal _mandates;
     mapping(bytes32 mandateId => mapping(address merchant => mapping(address account => bytes32))) internal _categories;
+
+    /// @param entryPoint EntryPoint v0.9 or later: earlier versions have no getCurrentUserOpHash().
+    constructor(address entryPoint) {
+        ENTRY_POINT = IEntryPointUserOpHash(entryPoint);
+    }
 
     /*//////////////////////////////////////////////////////////////
                             GRANT AND REVOKE
@@ -393,7 +409,8 @@ contract WakalahPolicy is IPolicy, IScopedExecutionHook {
             m.token,
             amount,
             m.feeRecipient,
-            m.feePerPayment
+            m.feePerPayment,
+            ENTRY_POINT.getCurrentUserOpHash()
         );
         return "";
     }
