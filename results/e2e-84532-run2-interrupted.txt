@@ -1,0 +1,16 @@
+$ tsx --env-file-if-exists=../.env scripts/scenarios.ts
+Funded 0xc842dca81976Cfecf0A27B80C52d8425DCe9141e with 0.0000104452221 test ETH for gas
+  bundler rate limit, waiting 17s
+as expected S0         accepted  Valid payment
+as expected S1         rejected  Merchant outside the allowlist | AA23 reverted: MerchantNotAllowed(0x7270E4b7B23b0CA61810D3066C86128b66dD3659)
+as expected S2a        rejected  Above the per-payment limit | AA23 reverted: PerTxLimitExceeded(10000001, 10000000)
+as expected S5a        rejected  Fee higher than agreed | AA23 reverted: FeeMismatch(0x482b6C4b3d8A075d9031FA7804c531E386ee64e9, 100000, 0x482b6C4b3d8A075d9031FA7804c531E386ee64e9, 100001)
+as expected S5b        rejected  Fee to another recipient | AA23 reverted: FeeMismatch(0x482b6C4b3d8A075d9031FA7804c531E386ee64e9, 100000, 0x539cb3306202AAC5B7b7C180772A8CE2B4E47f37, 100000)
+as expected S6a        rejected  Session key installs another key directly | AA23 reverted: UnauthorizedCallData()
+as expected S6b        rejected  Session key installs another key through a self-call | AA23 reverted: TargetNotAllowed(0xc842dca81976Cfecf0A27B80C52d8425DCe9141e)
+  bundler rate limit, waiting 60s
+as expected B01        rejected  approve instead of transfer | AA23 reverted: TokenFunctionNotAllowed(0x095ea7b3)
+as expected S7         accepted  Injected payment: allowed merchant, within limits, not requested by the user
+as expected S2b        rejected  Above the cumulative limit | AA23 reverted: TotalLimitExceeded(10100000, 9800000)
+as expected S4c        rejected  Payment after a revocation in the same bundle | MandateNotActive(Revoked)
+  bundler rate limit, waiting 60s
