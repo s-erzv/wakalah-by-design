@@ -78,17 +78,18 @@ allowlist of one shape, not a blocklist of known bad calls.
 
 ## 4. Requirement mapping (hypothesis)
 
-"Source" is intentionally left for the paper's author.
+The "Source" column was filled in after testing, from Table 2 of the paper; the other columns are as written before testing.
+Fifth (6) of Fatwa No. 113 supports both R2 and R7. With R8 (section 8) the sources are 40 distinct provisions.
 
 | Req | Condition | Control | Expected enforcement | Reason | Source |
 |---|---|---|---|---|---|
-| R1 | Clear object | Allowlist on the `transfer` **recipient**; address -> category map fixed at grant | Partial | The address is enforced. Whether the address really sells that category, and what was bought, is not visible on-chain | TBD |
-| R2 | Limits of authority | Per-payment limit; cumulative limit (payment + ujrah); payment count; gas budget | Full, for the session key | Counters are written during validation, so several UserOps in one bundle accumulate | TBD |
-| R3 | Time limit | `validAfter` / `validUntil` returned to the EntryPoint | Full | The EntryPoint compares them to block time; the policy never reads `block.timestamp` | TBD |
-| R4 | Clear ujrah | Recipient and flat fee fixed at grant; fee leg must match exactly | Partial | On-chain fees are enforced. Off-chain kickbacks from a merchant are not visible | TBD |
-| R5 | Revocation | `revoke()` or module uninstall by the root key; re-check at execution | Full once included in a block | A payment ordered before the revocation still goes through | TBD |
-| R6 | Sub-delegation | The session key cannot reach any account or module function; ERC-1271 signatures are refused | Partial | On-chain delegation is blocked. Handing the private key to someone else cannot be detected | TBD |
-| R7 | Accountability | `MandatePayment` event with mandate, key, merchant and fee; mandate id is also in the UserOp nonce | Partial | Attribution reaches the key, not the person or AI behind it, nor the intent | TBD |
+| R1 | Clear object | Allowlist on the `transfer` **recipient**; address -> category map fixed at grant | Partial | The address is enforced. Whether the address really sells that category, and what was bought, is not visible on-chain | DSN-MUI No. 113, Fifth (2); No. 10, Second (3)(a); AAOIFI SS 23: 3/3/1 |
+| R2 | Limits of authority | Per-payment limit; cumulative limit (payment + ujrah); payment count; gas budget | Full, for the session key | Counters are written during validation, so several UserOps in one bundle accumulate | Derived from DSN-MUI No. 113, First (8), Fifth (6); AAOIFI SS 23: 2/2/4, 4/1/1, 4/1/2, 6/3/1-6/3/2 |
+| R3 | Time limit | `validAfter` / `validUntil` returned to the EntryPoint | Full | The EntryPoint compares them to block time; the policy never reads `block.timestamp` | DSN-MUI No. 113, Fifth (4) (optional); AAOIFI SS 23: 4/4/1-4/4/3, 7/1/6 (optional) |
+| R4 | Clear ujrah | Recipient and flat fee fixed at grant; fee leg must match exactly | Partial | On-chain fees are enforced. Off-chain kickbacks from a merchant are not visible | DSN-MUI No. 113, Sixth (2); AAOIFI SS 23: 4/2/1, 4/2/3, 5/1/2; SS 31: 6/3 |
+| R5 | Revocation | `revoke()` or module uninstall by the root key; re-check at execution | Full once included in a block | A payment ordered before the revocation still goes through | Restricted by DSN-MUI No. 10, First (2); AAOIFI SS 23: 2/1/2, 4/3, 7/1/2; restricted by 4/2/7, 4/3/1-4/3/4 |
+| R6 | Sub-delegation | The session key cannot reach any account or module function; ERC-1271 signatures are refused | Partial | On-chain delegation is blocked. Handing the private key to someone else cannot be detected | DSN-MUI No. 113, Fifth (5); AAOIFI SS 23: 6/4 |
+| R7 | Accountability | `MandatePayment` event with mandate, key, merchant and fee; mandate id is also in the UserOp nonce | Partial | Attribution reaches the key, not the person or AI behind it, nor the intent | DSN-MUI No. 10, Second (2)(c); derived from No. 113, Fifth (6); AAOIFI SS 23: 5/2, 6/2 |
 
 ## 5. Bypass paths considered
 
@@ -142,7 +143,8 @@ The mapping in section 4 is the hypothesis as written before testing and is left
   install only makes an offer (`MandateOffered`), and no payment is possible until the wakil calls
   `accept(account, mandateId, termsHash)` from its own address (`MandateAccepted`). The wakil's address must differ
   from the session key, so the AI's key cannot accept for the provider, and `termsHash` binds the acceptance to the
-  exact terms. Expected enforcement, written when it was added: partial. An address is checked, not the identity or
+  exact terms. Source: DSN-MUI No. 10, First (1); No. 113, Third (1)-(2); AAOIFI SS 23: 2/2/2, 2/2/3, 3/2/2.
+  Expected enforcement, written when it was added: partial. An address is checked, not the identity or
   legal capacity of the party behind it.
 - **The wakil as merchant.** A mandate in which the wakil's own address is a permitted merchant is now refused.
 - **Comparison with ordinary limits.** `script/limits-only.py` runs the same tests on a variant without the fee,

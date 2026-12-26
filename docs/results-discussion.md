@@ -23,7 +23,7 @@ holder of the account's root key.
 | R7 attribution | Partial | Every payment event names mandate, key, merchant, fee and UserOp hash | Which person or AI used the key, and whether the user wanted the payment (S7) |
 | R8 offer and acceptance | Partial | No payment before the wakil's own address accepts the exact terms (S9a-d) | Who controls that address, and whether they have legal capacity |
 
-The coverage of R1 to R7 matches the hypothesis in `design.md`, section 4. R8 was added later (section 8). The fatwa and AAOIFI sources there are still "TBD".
+The coverage of R1 to R7 matches the hypothesis in `design.md`, section 4. R8 was added later (section 8). The fatwa and AAOIFI sources are listed there.
 
 ## Limits found
 
